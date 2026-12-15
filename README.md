@@ -1,49 +1,121 @@
-# GameHub (developer notes)
+<p align="center">
+  <img src="ui/logo.png" alt="GameHub" width="260">
+</p>
 
-Scans your PC for every installed game (Steam, Epic, Battle.net, GOG, Ubisoft, EA, Xbox / Microsoft Store, Amazon,
-itch.io, Rockstar, Riot, Minecraft, Roblox, Meta, and portable, repacked and cracked games) and launches them from
-one library with cover art. Formerly called "Game Launcher": internal names such as the `%APPDATA%\GameLauncher`
-data folder were kept so existing libraries keep working.
+<h3 align="center">All your PC games in one place.</h3>
 
-The UI is HTML/CSS (`ui/index.html`) shown in a native Qt window (PySide6 + Qt WebEngine). Requests go through a
-private `gl://` URL scheme answered in-process, so there is no web server. Without PySide6 (or with `--browser`) it
-falls back to a local server on 127.0.0.1 and an Edge/Chrome/Brave `--app` window.
+<p align="center">
+  GameHub finds every game installed on your Windows PC, from every store, and launches them from one
+  beautiful library: with covers, play time, favorites and a dedicated VR library.
+</p>
 
-Needs Python 3 and `pip install PySide6 PySide6-WebEngine`.
+<p align="center">
+  <a href="https://github.com/ChrisRafa/gamehub/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ChrisRafa/gamehub?style=flat-square&color=8b5cf6"></a>
+  <a href="https://github.com/ChrisRafa/gamehub/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ChrisRafa/gamehub/ci.yml?branch=main&style=flat-square&label=tests"></a>
+  <a href="https://github.com/ChrisRafa/gamehub/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ChrisRafa/gamehub/total?style=flat-square&color=3b82f6"></a>
+  <img alt="Windows 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat-square&logo=windows11&logoColor=white">
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/ChrisRafa/gamehub?style=flat-square&color=22c55e"></a>
+</p>
 
-**Run from source:** `pythonw launcher.py`
+<p align="center">
+  <a href="https://github.com/ChrisRafa/gamehub/releases/latest"><b>⬇️ Download for Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="#features">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#installation">Install</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/ChrisRafa/gamehub/issues/new/choose">Report a bug</a>
+</p>
 
-**Install this copy for yourself:** `python install.py` (add `--desktop` for a Desktop shortcut). It copies the app
-to `%LOCALAPPDATA%\Programs\GameHub` and adds it to the Start Menu and Installed apps. Run it again after changing
-the code.
+<p align="center">
+  <img src="docs/screenshots/home.jpg" alt="GameHub home screen" width="900">
+</p>
 
-**Build the installer for others:** `python packaging\build.py` (needs PyInstaller and Inno Setup 6). The result
-goes to `dist\` (setup .exe plus the instructions to send with it). `build\` and `dist\` are recreated on every build.
+## Features
 
-**New version:** change `VERSION` in `launcher.py`, `install.py` and `packaging\build.py`, `AppVersion` in
-`packaging\GameHub.iss`, and the version / file name in the texts under `packaging\`.
+- 🔎 **Finds your games automatically.** Steam, Epic Games, Battle.net, GOG, Ubisoft Connect, EA app,
+  Xbox / Microsoft Store, Amazon Games, itch.io, Rockstar, Riot, Minecraft, CurseForge, Roblox and
+  Meta (Oculus), plus portable, repacked and cracked games found in your folders.
+- 🖼️ **Beautiful covers.** Artwork is downloaded for you; pick your own or browse SteamGridDB's
+  community art with one click.
+- ⏱️ **Play time.** Imported from Steam, GOG Galaxy and itch.io, plus time tracked for everything
+  you launch from GameHub.
+- 🥽 **VR library.** VR games are detected and collected in their own library.
+- ⭐ **Organize.** Favorites, recently played, groups, hide or remove games, and a **New** badge when
+  a game is installed.
+- ⌨️ **Fast.** Search everything with <kbd>Ctrl</kbd>+<kbd>K</kbd>; collapse the sidebar with
+  <kbd>Ctrl</kbd>+<kbd>B</kbd>.
+- 🧰 **Stays out of the way.** Tray icon with your recent games, optional start with Windows.
+- 🐞 **Built-in bug reporting.** *Report a problem* opens a pre-filled issue here, with your
+  Windows user name removed.
+- 🔒 **Private.** Your library stays on your PC. No account, no ads, no tracking.
 
-**Bug reports:** the "Report a problem" page (`/api/report`, `bug_report()` in `launcher.py`) opens a pre-filled
-issue at `ISSUES_URL` (github.com/ChrisRafa/gamehub). The repository must be **public** with Issues turned on,
-otherwise people get a 404. PC info and log lines have the Windows user name replaced before they are shown or sent.
+<table>
+  <tr>
+    <td><img src="docs/screenshots/library.jpg" alt="Library"></td>
+    <td><img src="docs/screenshots/game.jpg" alt="Game page"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Library</b>, grouped by store</td>
+    <td align="center"><b>Game page</b> with play time and customization</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/vr.jpg" alt="VR library"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>VR library</b></td>
+  </tr>
+</table>
 
-## Files
+## Installation
 
-| File | What it does |
-|---|---|
-| `launcher.py` | entry point and API (state, settings, launching, artwork, startup with Windows) |
-| `qtwin.py` | the Qt window: custom title bar, tray icon, graphics mode, single instance |
-| `ui/index.html` | the whole interface |
-| `scanner.py` | finds games (`python scanner.py` prints them without the UI) |
-| `library.py` | saved library, launching, play time |
-| `art.py` | cover / hero / logo art from Steam's cache or store |
-| `sgdb.py` | SteamGridDB artwork picker |
-| `icons.py` | extracts `.exe` icons to PNG |
-| `appicon.py` | app icon choices (`icon_gamehub.png`, `icon.png`, `icon_classic.png`) |
-| `install.py` / `uninstall.py` | per-user install / uninstall of the source version |
-| `packaging/` | installer build script, Inno Setup script, and the docs sent with the installer |
+1. Download **`GameHub-Setup-vX.Y.Z.exe`** from the [latest release](https://github.com/ChrisRafa/gamehub/releases/latest).
+2. Run it. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**
+   (the installer isn't code-signed, which is normal for small free apps).
+3. Click **Next → Install → Finish**. No administrator rights are needed.
 
-## Data
+GameHub scans your PC on first start. Updating is the same: run the newer setup, and your library and
+settings are kept. Full guide, including cracked / portable games and troubleshooting:
+[packaging/README.md](packaging/README.md).
 
-Library, settings and play time: `%APPDATA%\GameLauncher\library.json`. Downloaded art: `%APPDATA%\GameLauncher\art`.
-Log: `%APPDATA%\GameLauncher\log.txt`.
+**Requirements:** Windows 10 (1809+) or Windows 11, 64-bit, ~500 MB disk space.
+
+## Building from source
+
+```powershell
+git clone https://github.com/ChrisRafa/gamehub.git
+cd gamehub
+python -m pip install -r requirements-dev.txt   # Python 3.12+
+pythonw launcher.py                              # run it
+python -m pytest                                 # run the tests
+python packaging\build.py                        # build the installer (needs Inno Setup 6)
+```
+
+See the [development guide](docs/DEVELOPMENT.md) for the architecture, tests and project layout.
+
+## Contributing
+
+Bug reports and pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md).
+Security issues: see [SECURITY.md](SECURITY.md). Release history: [CHANGELOG.md](CHANGELOG.md).
+
+## Privacy
+
+GameHub reads where your games are installed from the launchers' own files on your PC. It only goes
+online to download artwork and VR info from the Steam store and the Microsoft Store (only game names
+or store IDs are sent), and from SteamGridDB if you add your own API key. Online covers can be turned
+off in Settings.
+
+## AI disclaimer
+
+GameHub was made with **heavy use of AI**: most of the code, the interface design, the logo and the
+texts were generated with AI tools. A person directed the project, tested it on a real PC and adjusted
+it, and it has an automated test suite, but it was not written or reviewed line by line by a
+professional developer. It is provided **as is, with no warranty**. GameHub only reads where your
+games are installed and never changes or deletes them.
+
+## License
+
+[MIT](LICENSE). Game names and artwork belong to their respective owners. GameHub is not affiliated
+with Valve, Epic Games, Blizzard, GOG, Ubisoft, EA, Microsoft, Amazon, itch.io, Rockstar, Riot,
+Mojang, CurseForge, Roblox or Meta. Built with Python and Qt (PySide6).

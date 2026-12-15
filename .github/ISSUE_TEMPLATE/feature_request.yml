@@ -1,0 +1,20 @@
+name: Idea / feature request
+description: Suggest something new for GameHub.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like GameHub to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help you?
+      description: The problem it solves, or how you would use it.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you do today instead?

@@ -13,3 +13,7 @@ __pycache__/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Test and lint caches.
+.pytest_cache/
+.ruff_cache/

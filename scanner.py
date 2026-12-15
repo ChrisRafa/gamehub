@@ -762,7 +762,7 @@ def bnet_product(folder):
     if len(lines) < 2:
         return None
     head = [h.split("!")[0].strip().lower() for h in lines[0].split("|")]
-    rows = [dict(zip(head, ln.split("|"))) for ln in lines[1:]]
+    rows = [dict(zip(head, ln.split("|"), strict=False)) for ln in lines[1:]]
     row = next((r for r in rows if r.get("active", "1").strip() == "1"), rows[0])
     return (row.get("product") or "").strip().lower() or None
 
@@ -1197,7 +1197,9 @@ GAMEY_ROOT = re.compile(r"game|steam|epic|gog|repack|crack|fitgirl|dodi|ubisoft|
                         r"παιχν|torrent", re.I)
 
 
-CRACKED_DIR = re.compile(r"crack", re.I)  # "Cracked Games", "Cracked", "cracks"...: games inside go to Cracked
+# "Cracked Games", "Cracked", "My_Cracks"...: games inside go to Cracked. Whole word only, so a game
+# called "Crackdown" isn't treated as cracked.
+CRACKED_DIR = re.compile(r"(?<![a-z0-9])crack(?:ed|s)?(?![a-z0-9])", re.I)
 CRACKED_DEPTH = 4
 CRACKED_FOLDER_NAME = "Cracked Games"
 
@@ -1407,7 +1409,7 @@ CRACK_MARKERS = {"steam_emu.ini", "codex.ini", "cpy.ini", "onlinefix.ini", "onli
 def is_cracked(folder):
     """In a folder like 'E:\\Cracked Games\\...' or ships crack / Steam-emulator files."""
     parts = os.path.normpath(folder).split(os.sep)
-    if any(re.search(r"crack", p, re.I) for p in parts):
+    if any(CRACKED_DIR.search(p) for p in parts):
         return True
     return bool(CRACK_MARKERS & set(analyze(folder).markers))
 

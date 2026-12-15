@@ -1,0 +1,6 @@
+# Blank issues stay enabled: GameHub's in-app "Report a problem" button opens a pre-filled blank issue.
+blank_issues_enabled: true
+contact_links:
+  - name: Download GameHub
+    url: https://github.com/ChrisRafa/gamehub/releases/latest
+    about: Get the latest installer.

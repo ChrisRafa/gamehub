@@ -21,7 +21,7 @@ WHAT YOU NEED
 
 INSTALL (about 1 minute)
 ------------------------
-  1. Double-click  GameHub-Setup-v1.1.0.exe
+  1. Double-click  GameHub-Setup-v1.1.1.exe
 
   2. Windows may show a blue box saying "Windows protected your PC".
      This is normal for apps from small developers that haven't paid for a
@@ -124,6 +124,8 @@ Something broken, a game not found, or a game that won't start? Tell us:
 
 WHAT'S NEW IN 1.1
 -----------------
+  * 1.1.1: games whose name contains "crack" (like Crackdown) are no longer
+    wrongly put in the "Cracked" group.
   * "Report a problem" page for sending bug reports.
   * Anti-flicker graphics mode (on by default) stops the window flashing on
     some graphics cards. It switches back by itself if it doesn't work.

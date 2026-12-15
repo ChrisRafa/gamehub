@@ -1,4 +1,4 @@
-"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.1.0.exe
+"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.1.1.exe
 
     python packaging\\build.py
 
@@ -19,7 +19,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(PKG)
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 sys.path.insert(0, ROOT)
 
 import appicon  # noqa: E402
@@ -101,8 +101,13 @@ def main():
     subprocess.run([iscc, "/Q", os.path.join(PKG, "GameHub.iss")], check=True)
 
     step("Adding the instructions")
-    for name in ("How to install.txt", "README.md", "AI-DISCLAIMER.txt"):
+    for name in ("How to install.txt", "AI-DISCLAIMER.txt"):
         shutil.copy2(os.path.join(PKG, name), os.path.join(DIST, name))
+    # README.md shows the logo from ../ui/ in the repository; next to the setup file it sits beside it
+    with open(os.path.join(PKG, "README.md"), encoding="utf-8") as f:
+        readme = f.read().replace('src="../ui/logo.png"', 'src="logo.png"')
+    with open(os.path.join(DIST, "README.md"), "w", encoding="utf-8", newline="") as f:
+        f.write(readme)
     shutil.copy2(os.path.join(ROOT, "ui", "logo.png"), os.path.join(DIST, "logo.png"))  # shown by README.md
 
     setup = glob.glob(os.path.join(DIST, "GameHub-Setup-*.exe"))[0]

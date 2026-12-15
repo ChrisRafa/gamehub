@@ -14,7 +14,6 @@ import mimetypes
 import os
 import re
 import secrets
-import shutil
 import subprocess
 import sys
 import threading
@@ -39,7 +38,7 @@ UI_FILE = os.path.join(HERE, "ui", "index.html")
 SERVER_FILE = os.path.join(APP_DIR, "server.json")
 LOG_FILE = os.path.join(APP_DIR, "log.txt")
 FAVICON = os.path.join(APP_DIR, "favicon.png")
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 APP_NAME = "GameHub"  # data folders, registry keys etc. keep the old internal name "GameLauncher"
 ISSUES_URL = "https://github.com/ChrisRafa/gamehub/issues/new"  # where "Report a problem" sends people
 REPORT_KINDS = {"bug": "Bug", "missing": "Game not found", "launch": "Game won't launch",

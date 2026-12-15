@@ -213,7 +213,7 @@ def _sample(x, y):
 
     # 1) arm + curled fingers behind the gamepad
     layer(_arm(x, y), _mix(SKIN, SKIN_SH, _clamp((x + 0.05) / 0.25) * 0.8))
-    for i, d in enumerate(_knuckles(x, y)):
+    for d in _knuckles(x, y):
         layer(d, _mix(SKIN_HI, SKIN_SH, _clamp((y + 0.5) / 0.12)))
 
     # 2) gamepad
@@ -293,7 +293,7 @@ def write_ico(path, style=DEFAULT):
     pngs = [src[s] if src else _png(s, s, draw(s, 4 if s <= 48 else 3)) for s in sizes]
     off = 6 + 16 * len(sizes)
     entries, data = b"", b""
-    for s, p in zip(sizes, pngs):
+    for s, p in zip(sizes, pngs, strict=True):
         entries += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(p), off + len(data))
         data += p
     with open(path, "wb") as f:
