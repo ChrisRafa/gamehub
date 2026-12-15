@@ -1,0 +1,21 @@
+Welcome to GameHub 1.0
+
+GameHub finds the games installed on your PC and puts them in one place, with covers, play time and one-click launching.
+
+It reads: Steam, Epic Games, Battle.net, GOG, Ubisoft Connect, EA app, Xbox / Microsoft Store, Amazon Games, itch.io, Rockstar, Riot, Minecraft, CurseForge, Roblox and Meta (Oculus). It also finds portable games in your game folders.
+
+Good to know:
+
+  * No administrator rights are needed. It installs only for your Windows account.
+  * You choose whether it opens when Windows starts (next pages, or later in Settings).
+  * Your library stays on your PC. The app only goes online to download game covers
+    (from Steam, the Microsoft Store and, if you add your own key, SteamGridDB).
+  * Uninstall any time from Settings > Apps > Installed apps.
+
+AI disclaimer:
+
+  GameHub was made with heavy use of AI. Most of the code, the design and the logo
+  were generated with AI tools, then tested and adjusted by a person. It is a free
+  hobby project: it may have bugs, and you use it at your own risk.
+
+Click Next to continue.

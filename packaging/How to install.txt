@@ -1,0 +1,146 @@
+=====================================================
+  GAMEHUB 1.0  -  How to install
+=====================================================
+
+All your PC games in one place: Steam, Epic, Battle.net, GOG, Ubisoft, EA, Xbox,
+Amazon, itch.io, Rockstar, Riot, Minecraft, CurseForge, Roblox, Meta and more,
+with covers, play time and one-click launching.
+
+AI DISCLAIMER: GameHub was made with HEAVY use of AI. Most of the code, the
+design and the logo were generated with AI tools, then tested and adjusted by a
+person. It's a free hobby project: it may have bugs, use it at your own risk.
+Details in AI-DISCLAIMER.txt.
+
+
+WHAT YOU NEED
+-------------
+  * Windows 10 (version 1809 or newer) or Windows 11, 64-bit
+  * About 500 MB of free disk space
+  * No Python or anything else - everything is included
+
+
+INSTALL (about 1 minute)
+------------------------
+  1. Double-click  GameHub-Setup-v1.0.0.exe
+
+  2. Windows may show a blue box saying "Windows protected your PC".
+     This is normal for apps from small developers that haven't paid for a
+     code-signing certificate. To continue:
+        click  "More info"   then   "Run anyway"
+
+  3. The setup wizard opens. Click  Next , then  Install .
+     (Tick "Create a desktop shortcut" or "Open GameHub when Windows starts"
+     if you want them.)
+     You do NOT need administrator rights.
+
+  4. Leave "Open GameHub now" ticked and click  Finish .
+
+  5. The first time it opens, GameHub scans your PC for games.
+     This usually takes a few seconds.
+
+You'll find it later in the Start menu as "GameHub".
+Want it to open by itself when you turn on your PC? Tick "Open GameHub when
+Windows starts" in the setup wizard, or later turn on Settings > "Open when
+Windows starts" (optionally "Start minimized to tray").
+
+
+FIRST STEPS
+-----------
+  * Play:        click a game, then Play.  Right-click a game for more options.
+  * Search:      press Ctrl+K and type a game name.
+  * Favorites:   open a game and click the star.
+  * Missing a game?  Settings > Folders to scan > Add folder... (pick the folder
+                     that holds your games), then click "Scan PC".
+                     Or use "Add game" at the top to add any .exe yourself.
+  * Wrong or missing cover?  Open the game, scroll to Artwork, and paste an image
+                     link or pick an image file.
+  * Better covers (optional): Settings > SteamGridDB artwork. Make a free account
+                     on steamgriddb.com, copy your API key from
+                     Preferences > API, paste it in, then use "Browse SteamGridDB"
+                     on any game's page.
+  * Tray:        when you close the window you can choose "Minimize to tray"
+                 (it stays next to the clock and launches your recent games)
+                 or "Exit".  Change this later in Settings.
+  * Ctrl+B hides / shows the sidebar.  Click a row's title on Home to fold it.
+
+
+CRACKED / PORTABLE GAMES  (games without a launcher)
+---------------------------------------------------
+Games that don't come from Steam, Epic etc. are found by looking in your folders.
+To make sure GameHub finds them and puts them in the "Cracked" group:
+
+  1. Open GameHub > Settings > "Cracked games folder".
+  2. Click the  "Create ...\Cracked Games"  button. It puts the folder on the
+     drive with the most free space, e.g. D:\Cracked Games. Or click
+     "Choose location..." to make it somewhere else.
+     The folder opens in File Explorer.
+     (You can also just make a folder yourself and name it  Cracked Games .)
+  3. Put each game in its OWN folder inside it, like this:
+
+        Cracked Games\
+           Hollow Knight\
+              hollow_knight.exe
+              ...
+           Subnautica\
+              Subnautica.exe
+              ...
+
+     If a game came as an installer (setup.exe), install it INTO this folder,
+     e.g. choose  E:\Cracked Games\Game Name  as the install location.
+     Don't put loose .exe files straight into "Cracked Games".
+
+  4. Click  "Scan PC"  (or just reopen the app). The games appear under
+     Library > Cracked.
+
+Tips
+  * Any folder with "crack" in its name works (e.g. "Cracked", "My Cracked Games").
+  * Wrong .exe picked (e.g. an uninstaller)? Open the game, scroll to
+    "Customize" and choose the right .exe.  Wrong group? Change it there too.
+  * Games found elsewhere that ship crack / Steam-emulator files are also put in
+    Cracked automatically.
+
+
+UPDATING
+--------
+Run the new setup file. It installs over the old version and keeps your
+library, favorites, play time and settings.
+
+
+UNINSTALL
+---------
+Windows Settings > Apps > Installed apps > GameHub > ... > Uninstall.
+It asks whether to also delete your library and settings. Your games are
+never touched - GameHub only reads where they are installed.
+
+
+TROUBLESHOOTING
+---------------
+  * "Windows protected your PC"  ->  More info  ->  Run anyway  (see step 2).
+
+  * My antivirus deleted or blocked the file.
+      Some antivirus programs distrust new apps made with Python. Download it
+      again from the original link and allow it in your antivirus, or add an
+      exception for the folder:
+        C:\Users\<you>\AppData\Local\Programs\GameHub
+
+  * The window stays black or blank.
+      Update your graphics driver, then open GameHub again. If it is still
+      black, turn off Settings > "Anti-flicker graphics mode" and reopen it.
+
+  * The window flickers or flashes.
+      Check that Settings > "Anti-flicker graphics mode" is on (it is by
+      default). Then quit GameHub from the tray icon and open it again.
+
+  * A game doesn't show up.
+      Settings > Add folder... for the folder that contains it, then Scan PC.
+      Or add it yourself with "Add game".
+      Cracked game? Put it in its own folder inside "Cracked Games" (see
+      CRACKED / PORTABLE GAMES above), then Scan PC.
+
+  * Play time from Epic Games is not shown.
+      Epic keeps play time only on its servers. GameHub counts time for
+      games you start from it. Steam, GOG and itch.io play time is imported.
+
+  * Where is my data?
+      C:\Users\<you>\AppData\Roaming\GameLauncher
+      (library.json holds your library and settings - copy it to back it up)

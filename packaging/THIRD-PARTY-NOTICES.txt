@@ -1,0 +1,24 @@
+GameHub 1.0 - third-party software
+=========================================
+
+GameHub is written in Python and ships with these components:
+
+* Python 3.14 runtime - Python Software Foundation License
+  https://docs.python.org/3/license.html
+
+* Qt 6 and Qt WebEngine, used through PySide6 (Qt for Python) - GNU LGPL v3
+  https://www.qt.io/licensing/ , https://doc.qt.io/qtforpython-6/licenses.html
+  The Qt libraries are included as separate, unmodified DLL files in the "_internal" folder
+  of the installation and can be replaced with other compatible builds of the same Qt version.
+  Qt's source code is available from https://download.qt.io/official_releases/qt/
+
+* Chromium (part of Qt WebEngine) - BSD-style license and the licenses of its third-party
+  components, listed at https://doc.qt.io/qt-6/qtwebengine-licensing.html
+
+* The app is packaged with PyInstaller (GPL v2 with an exception that allows distributing
+  bundled programs) and the setup wizard is made with Inno Setup (Inno Setup License).
+
+Game names, covers and logos shown in the app belong to their respective owners. Artwork is
+downloaded on your PC from the Steam store, the Microsoft Store and SteamGridDB (only if you
+add your own SteamGridDB API key). GameHub is not affiliated with any of these services
+or with the game launchers it reads.

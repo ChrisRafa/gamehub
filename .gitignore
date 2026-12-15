@@ -1,0 +1,15 @@
+# Files Git should not track.
+# build.py recreates these every time you make an installer.
+build/
+dist/
+*.exe
+
+# Python cache files, recreated automatically.
+__pycache__/
+*.pyc
+
+# Editor and Windows clutter.
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

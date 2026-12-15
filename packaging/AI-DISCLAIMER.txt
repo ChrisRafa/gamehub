@@ -1,0 +1,23 @@
+=====================================================
+  GAMEHUB  -  AI disclaimer
+=====================================================
+
+GameHub was made with HEAVY use of AI.
+
+  * Most of the code (the game scanner, the app window, the installer) was
+    written with an AI coding assistant.
+  * The user interface design was created with AI.
+  * The GameHub logo and app icon were generated with AI.
+  * The instructions and texts were largely written with AI.
+
+A person directed the project, tested it on a real PC and adjusted it. It was
+not written or reviewed line by line by a professional developer.
+
+What this means for you:
+
+  * GameHub is a free hobby project, provided "as is", with no warranty.
+  * It may have bugs. It only reads where your games are installed and never
+    changes or deletes your games, but you use it at your own risk.
+  * If something doesn't work, uninstalling it from Settings > Apps removes it.
+
+Game names and artwork shown in the app belong to their respective owners.
