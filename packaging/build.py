@@ -1,4 +1,4 @@
-"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.0.0.exe
+"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.1.0.exe
 
     python packaging\\build.py
 
@@ -19,7 +19,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(PKG)
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 sys.path.insert(0, ROOT)
 
 import appicon  # noqa: E402

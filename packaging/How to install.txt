@@ -1,5 +1,5 @@
 =====================================================
-  GAMEHUB 1.0  -  How to install
+  GAMEHUB 1.1  -  How to install
 =====================================================
 
 All your PC games in one place: Steam, Epic, Battle.net, GOG, Ubisoft, EA, Xbox,
@@ -21,7 +21,7 @@ WHAT YOU NEED
 
 INSTALL (about 1 minute)
 ------------------------
-  1. Double-click  GameHub-Setup-v1.0.0.exe
+  1. Double-click  GameHub-Setup-v1.1.0.exe
 
   2. Windows may show a blue box saying "Windows protected your PC".
      This is normal for apps from small developers that haven't paid for a
@@ -62,6 +62,8 @@ FIRST STEPS
                  (it stays next to the clock and launches your recent games)
                  or "Exit".  Change this later in Settings.
   * Ctrl+B hides / shows the sidebar.  Click a row's title on Home to fold it.
+  * Found a bug?  Click "Report a problem" at the bottom of the sidebar
+                 (see REPORTING BUGS below).
 
 
 CRACKED / PORTABLE GAMES  (games without a launcher)
@@ -98,6 +100,34 @@ Tips
     "Customize" and choose the right .exe.  Wrong group? Change it there too.
   * Games found elsewhere that ship crack / Steam-emulator files are also put in
     Cracked automatically.
+
+
+REPORTING BUGS
+--------------
+Something broken, a game not found, or a game that won't start? Tell us:
+
+  1. Click  "Report a problem"  at the bottom of the sidebar.
+     (Or right-click a game > "Report a problem with this game",
+      or press Ctrl+K and type "report".)
+  2. Choose what kind of problem it is, then write a short title and what
+     happened. Steps to make it happen again help a lot.
+  3. Click  "Send on GitHub".  Your browser opens with the report filled in.
+     Check it and click  "Submit new issue"  (needs a free GitHub account).
+
+  No GitHub account?  Click  "Save as file"  instead. The report is saved on
+  your Desktop. Send that file to the person who gave you GameHub.
+
+  The report can include basic PC info (versions, graphics mode, number of
+  games) and the last lines of GameHub's log. Your Windows user name is hidden.
+  Click "See exactly what's included" to read it first, or untick the boxes.
+
+
+WHAT'S NEW IN 1.1
+-----------------
+  * "Report a problem" page for sending bug reports.
+  * Anti-flicker graphics mode (on by default) stops the window flashing on
+    some graphics cards. It switches back by itself if it doesn't work.
+  * Smoother start: the window appears fully drawn instead of flashing in.
 
 
 UPDATING
@@ -140,6 +170,8 @@ TROUBLESHOOTING
   * Play time from Epic Games is not shown.
       Epic keeps play time only on its servers. GameHub counts time for
       games you start from it. Steam, GOG and itch.io play time is imported.
+
+  * Anything else?  Use "Report a problem" (see REPORTING BUGS above).
 
   * Where is my data?
       C:\Users\<you>\AppData\Roaming\GameLauncher

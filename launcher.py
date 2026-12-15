@@ -39,8 +39,11 @@ UI_FILE = os.path.join(HERE, "ui", "index.html")
 SERVER_FILE = os.path.join(APP_DIR, "server.json")
 LOG_FILE = os.path.join(APP_DIR, "log.txt")
 FAVICON = os.path.join(APP_DIR, "favicon.png")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 APP_NAME = "GameHub"  # data folders, registry keys etc. keep the old internal name "GameLauncher"
+ISSUES_URL = "https://github.com/ChrisRafa/gamehub/issues/new"  # where "Report a problem" sends people
+REPORT_KINDS = {"bug": "Bug", "missing": "Game not found", "launch": "Game won't launch",
+                "display": "Window / display problem", "idea": "Idea"}
 
 
 def log(msg):
@@ -348,6 +351,99 @@ def open_in_explorer(g):
         raise FileNotFoundError("The install folder doesn't exist anymore.")
 
 
+# ---------------------------------------------------------------- "Report a problem"
+def _private(text):
+    """Hide the Windows user name / profile folder before anything is shown or sent."""
+    home = os.path.expanduser("~")
+    user = os.environ.get("USERNAME") or os.path.basename(home)
+    text = re.sub(re.escape(home), "%USERPROFILE%", text, flags=re.I)
+    if user and len(user) > 2:
+        text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(user) + r"(?![A-Za-z0-9])", "<user>", text, flags=re.I)
+    return text
+
+
+def system_info():
+    import platform
+    try:
+        from PySide6 import __version__ as qt_ver
+    except ImportError:
+        qt_ver = "none (browser window)"
+    games = [g for g in B.lib.games.values() if not g.get("hidden")]
+    by_src = {}
+    for g in games:
+        by_src[g.get("source", "?")] = by_src.get(g.get("source", "?"), 0) + 1
+    st = B.lib.settings
+    gfx = os.environ.get("QSG_RHI_BACKEND") or "d3d11"
+    lines = [
+        f"GameHub: {VERSION} ({'installer' if FROZEN else 'from source'})",
+        f"Windows: {platform.release()} build {platform.version()} ({platform.machine()})",
+        f"Qt: {qt_ver}",
+        f"Graphics: {gfx}{' (OpenGL failed, fell back)' if st.get('opengl_failed') else ''}",
+        f"Games: {len(games)} (" + ", ".join(f"{k} {v}" for k, v in sorted(by_src.items())) + ")",
+        f"Deep scan: {'on' if st.get('deep_scan') else 'off'}, extra folders: {len(st.get('extra_folders', []))}",
+    ]
+    return _private("\n".join(lines))
+
+
+def recent_log(n=40):
+    try:
+        with open(LOG_FILE, encoding="utf-8", errors="replace") as f:
+            tail = f.readlines()[-n:]
+    except OSError:
+        return ""
+    return _private("".join(tail).rstrip())
+
+
+def bug_report(data):
+    """{action: info|open|save, kind, title, details, steps, include_info, include_log}"""
+    action = data.get("action", "info")
+    if action == "info":
+        return {"info": system_info(), "log": recent_log(), "kinds": REPORT_KINDS, "url": ISSUES_URL}
+    kind = REPORT_KINDS.get(data.get("kind"), "Bug")
+    title = re.sub(r"\s+", " ", str(data.get("title") or "")).strip()[:120]
+    details = str(data.get("details") or "").strip()[:4000]
+    if not title or not details:
+        raise ValueError("Please write a short title and describe what happened.")
+    body = [f"**Type:** {kind}", "", "### What happened", details]
+    steps = str(data.get("steps") or "").strip()[:2000]
+    if steps:
+        body += ["", "### Steps to make it happen", steps]
+    if data.get("include_info", True):
+        body += ["", "### PC info", "```", system_info(), "```"]
+    log_text = recent_log() if data.get("include_log", True) else ""
+    full_title = f"[{kind}] {title}"
+
+    if action == "save":
+        text = full_title + "\n\n" + "\n".join(body).replace("**", "")
+        if log_text:
+            text += "\n\n### Log\n" + log_text
+        desk = os.path.join(os.path.expanduser("~"), "Desktop")
+        path = os.path.join(desk if os.path.isdir(desk) else APP_DIR,
+                            "GameHub problem report " + time.strftime("%Y-%m-%d %H-%M") + ".txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+        subprocess.Popen(["explorer.exe", "/select,", path])
+        return {"path": _private(path)}
+
+    # open: a pre-filled "new issue" page on GitHub. Browsers / GitHub cut very long links,
+    # so the log is trimmed from the top until the address fits.
+    def url_for(log_lines):
+        b = list(body)
+        if log_lines:
+            b += ["", "<details><summary>Log (last lines)</summary>", "", "```", "\n".join(log_lines), "```", "</details>"]
+        return ISSUES_URL + "?" + urllib.parse.urlencode({"title": full_title, "body": "\n".join(b)})
+    lines = log_text.splitlines()
+    url = url_for(lines)
+    while lines and len(url) > 7000:
+        lines = lines[max(1, len(lines) // 4):]
+        url = url_for(lines)
+    if len(url) > 7000:
+        url = url_for([])
+    webbrowser.open(url)
+    log(f"Problem report opened on GitHub ({kind})")
+    return {"ok": True, "url": ISSUES_URL}
+
+
 B = None  # Backend instance
 ICON_HOOK = None  # set by the Qt window: called with the new icon file when the app icon changes
 WINDOW_HOOK = None  # set by the Qt window: called with "min" / "max" / "close" from the title bar
@@ -576,6 +672,8 @@ class Router:
                 if kind not in sgdb.KINDS:
                     raise ValueError("Unknown artwork type")
                 return self._json({"images": sgdb.images(lib.settings.get("sgdb_key"), data.get("game_id"), kind)})
+            if p == "/api/report":  # "Report a problem" page
+                return self._json(bug_report(data))
             if p == "/api/restore":
                 with lib.lock:
                     ids = data.get("ids")

@@ -20,6 +20,13 @@ the code.
 **Build the installer for others:** `python packaging\build.py` (needs PyInstaller and Inno Setup 6). The result
 goes to `dist\` (setup .exe plus the instructions to send with it). `build\` and `dist\` are recreated on every build.
 
+**New version:** change `VERSION` in `launcher.py`, `install.py` and `packaging\build.py`, `AppVersion` in
+`packaging\GameHub.iss`, and the version / file name in the texts under `packaging\`.
+
+**Bug reports:** the "Report a problem" page (`/api/report`, `bug_report()` in `launcher.py`) opens a pre-filled
+issue at `ISSUES_URL` (github.com/ChrisRafa/gamehub). The repository must be **public** with Issues turned on,
+otherwise people get a 404. PC info and log lines have the Windows user name replaced before they are shown or sent.
+
 ## Files
 
 | File | What it does |

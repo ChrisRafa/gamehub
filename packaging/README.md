@@ -1,12 +1,12 @@
 <p align="center"><img src="logo.png" alt="GameHub" width="320"></p>
 
-# GameHub 1.0
+# GameHub 1.1
 
 > **⚠️ AI disclaimer:** GameHub was made with **heavy use of AI**. Most of the code, the design and the logo were generated with AI tools, then tested and adjusted by a person. It's a free hobby project: it may have bugs, and you use it at your own risk. See [AI disclaimer](#ai-disclaimer) below.
 
 **All your PC games in one place.** GameHub finds the games installed on your PC, from every store, and lets you launch them from one good-looking library, with covers, play time, favorites and a VR library.
 
-**Download:** `GameHub-Setup-v1.0.0.exe` (123 MB), for Windows 10 and 11 (64-bit).
+**Download:** `GameHub-Setup-v1.1.0.exe` (123 MB), for Windows 10 and 11 (64-bit).
 
 ## Features
 
@@ -16,11 +16,12 @@
 - **VR library**, favorites, groups, recently played, and search with Ctrl+K.
 - **"New" badge** when a newly installed game is detected.
 - **Tray icon** with your recent games, if you want it to stay running.
+- **Report a problem** button: describe a bug and GameHub opens a ready-filled GitHub issue (or saves it as a file you can send).
 - **Private:** your library stays on your PC. No account, no ads, no tracking.
 
 ## Install
 
-1. Download **GameHub-Setup-v1.0.0.exe** and double-click it.
+1. Download **GameHub-Setup-v1.1.0.exe** and double-click it.
 2. If Windows says **"Windows protected your PC"**, click **More info → Run anyway**. The app isn't code-signed, which is normal for small free apps.
 3. Click **Next → Install → Finish**. No administrator rights are needed.
 4. GameHub opens and scans your PC for games.
@@ -66,8 +67,30 @@ Run the newer setup file. It installs over the old version and keeps your librar
 | No Epic Games play time | Epic stores play time only online. Time for games you launch from GameHub is counted. |
 | Blank or black window | Update your graphics driver and reopen the app. If it stays black, turn off **Settings → Anti-flicker graphics mode** and reopen GameHub. |
 | The window flickers or flashes | Make sure **Settings → Anti-flicker graphics mode** is on (it is by default), then quit GameHub from the tray icon and open it again. |
+| Something else is wrong | Click **Report a problem** (bottom of the sidebar, or right-click a game). See [Reporting bugs](#reporting-bugs). |
 
 Your data lives in `%APPDATA%\GameLauncher` (`library.json`). Copy that folder to back it up.
+
+## Reporting bugs
+
+Found a bug, a game that isn't detected, or a game that won't launch?
+
+1. In GameHub, click **Report a problem** at the bottom of the sidebar (or right-click a game → **Report a problem with this game**, or press Ctrl+K and type "report").
+2. Pick the kind of problem, then write a short title and what happened.
+3. Click **Send on GitHub**. Your browser opens a new issue with everything filled in. Check it and press **Submit new issue** (needs a free GitHub account).
+   No GitHub account? Click **Save as file** instead and send the file to whoever gave you GameHub.
+
+The report can include basic PC info (GameHub and Windows version, graphics mode, how many games were found per store) and the last lines of GameHub's log. Your Windows user name is replaced with `<user>`, and you can untick both before sending. Click **See exactly what's included** to read it first. Nothing is sent until you press Submit on GitHub.
+
+## What's new
+
+**1.1.0**
+- New **Report a problem** page for sending bug reports.
+- **Anti-flicker graphics mode** (on by default): stops the window flashing on some graphics cards, and switches back by itself if it doesn't work on your PC.
+- Smoother start: the window appears fully drawn instead of flashing in.
+
+**1.0.0**
+- First release.
 
 ## Privacy
 

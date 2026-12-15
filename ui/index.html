@@ -463,6 +463,26 @@ select.input option{background:#151826}
 .ai-note{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.28);font-size:12.5px;line-height:1.5;color:var(--muted)}
 .ai-note b{color:var(--text,#fff)}
 .mono{font:12px ui-monospace,Consolas,monospace;color:var(--muted);word-break:break-all;user-select:text}
+/* "Report a problem" page */
+.report .m-head{align-items:flex-start}
+.report .m-head h2 small{display:block;font:500 13.5px/1.4 var(--font);letter-spacing:0;color:var(--muted);margin-top:6px}
+.report .m-body{gap:14px}
+.rkinds{display:flex;flex-wrap:wrap;gap:8px}
+.rkinds button{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--soft);font-weight:600;font-size:13px;
+  transition:all .2s var(--ease)}
+.rkinds button:hover{color:var(--text);border-color:var(--line2)}
+.rkinds button.on{color:#fff;border-color:rgba(var(--tint),.8);background:rgba(var(--tint),.16);box-shadow:0 0 0 3px rgba(var(--tint),.14)}
+textarea.input{height:auto;min-height:64px;padding:12px 14px;resize:vertical;line-height:1.45;font-family:inherit}
+textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{background:transparent}
+.report .field{margin-bottom:0}
+.rchk{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px}
+.rchk input{margin-top:2px;accent-color:rgb(var(--tint))}
+.rchk small{display:block;color:var(--muted);font-size:12px}
+.rinfo{margin-top:8px;max-height:150px;overflow:auto;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);
+  font:11.5px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;word-break:break-all;user-select:text}
+.report details summary{cursor:pointer;color:var(--soft);font-size:12.5px;font-weight:600;margin-top:6px}
+.report .form-foot{flex-wrap:wrap;align-items:center}
+.report .form-foot .note{flex:1;min-width:200px;color:var(--muted);font-size:12px}
 
 .pal{place-items:start center;padding-top:13vh}
 .pal-box{width:min(660px,100%);border-radius:24px;overflow:hidden;background:rgba(18,20,30,.86);backdrop-filter:blur(30px) saturate(1.5);
@@ -535,6 +555,7 @@ select.input option{background:#151826}
     <div id="nav"></div>
     <div class="grow"></div>
     <div class="side-foot"><button class="nav" data-action="side" id="sideBtn"></button>
+      <button class="nav" data-action="report" id="reportBtn" title="Report a problem"></button>
       <button class="nav" data-action="settings" id="settingsBtn" title="Settings"></button></div>
   </aside>
 
@@ -558,6 +579,7 @@ select.input option{background:#151826}
 <div class="overlay" id="settings"><div class="modal" id="settingsSheet"></div></div>
 <div class="overlay" id="addDlg"><div class="modal" id="addSheet"></div></div>
 <div class="overlay" id="pickerDlg"><div class="modal picker" id="pickerSheet"></div></div>
+<div class="overlay" id="reportDlg"><div class="modal report" id="reportSheet"></div></div>
 <div class="overlay" id="closeDlg"><div class="modal close-ask" id="closeSheet"></div></div>
 <div class="menu" id="menu"></div>
 <div class="toasts" id="toasts"></div>
@@ -602,6 +624,9 @@ const I = {
   down: '<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
   left: P('<path d="m15 18-6-6 6-6"/>'), right: P('<path d="m9 18 6-6-6-6"/>'), back: P('<path d="M19 12H5M12 19l-7-7 7-7"/>'),
   spark: P('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+  bug: P('<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7M12 11v9M3 13h4M17 13h4M4 7.5l3 2M20 7.5l-3 2M4 19l3-2M20 19l-3-2"/>'),
+  ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  save: P('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),
   check: P('<path d="M20 6 9 17l-5-5"/>'), alert: P('<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>'),
 };
 
@@ -1132,6 +1157,7 @@ const COMMANDS = [
   {k: 'go:library', label: 'Open Library', words: 'library all games', ic: I.grid},
   {k: 'go:home', label: 'Go Home', words: 'home start', ic: I.home},
   {k: 'settings', label: 'Settings', words: 'settings options preferences folders', ic: I.gear},
+  {k: 'report', label: 'Report a problem', words: 'report bug issue problem crash help feedback idea', ic: I.bug},
 ];
 function openPalette() { closeMenus(); $('#palette').classList.add('open'); $('#pq').value = ''; palRender(); setTimeout(() => $('#pq').focus(), 40); }
 function closePalette() { $('#palette').classList.remove('open'); }
@@ -1171,7 +1197,7 @@ function palRun(i, details) {
   closePalette();
   if (it.g) return details ? openDetail(it.g.id) : play(it.g.id);
   const k = it.c.k;
-  if (k === 'scan') startScan(); else if (k === 'add') addGame(); else if (k === 'settings') openSettings();
+  if (k === 'scan') startScan(); else if (k === 'add') addGame(); else if (k === 'settings') openSettings(); else if (k === 'report') openReport();
   else if (k.startsWith('go:')) go(k.slice(3));
 }
 $('#pq').addEventListener('input', () => { palSel = 0; palRender(); });
@@ -1340,7 +1366,8 @@ function openSettings() {
       <div class="box"><h4>About</h4>
         <div class="about"><img src="/logo.png" alt=""><div><b>GameHub</b> <span class="hint" style="margin:0">version ${esc(S.version)}</span>
           <div class="hint" style="margin:4px 0 0">All your PC games in one place. Free, no account, your library stays on your PC.</div></div></div>
-        <div class="ai-note"><b>AI disclaimer:</b> GameHub was made with heavy use of AI. Most of the code, the design and the logo were generated with AI tools and then tested and adjusted by a person. It may have bugs. Use it at your own risk.</div></div>
+        <div class="ai-note"><b>AI disclaimer:</b> GameHub was made with heavy use of AI. Most of the code, the design and the logo were generated with AI tools and then tested and adjusted by a person. It may have bugs. Use it at your own risk.</div>
+        <div class="rowf" style="margin-top:12px"><button class="btn sm" data-action="report">${I.bug}Report a problem</button></div></div>
       <div class="mono">Library: ${esc(S.library_path)} · v${esc(S.version)}</div>
       <div class="form-foot"><button class="btn grad" data-action="scan">${I.scan}Scan now</button></div>
     </div>`;
@@ -1402,6 +1429,63 @@ async function addGame() {
     catch (err) { toast(esc(err.message), true); } });
 }
 
+/* ================================================================ report a problem */
+const RP = {kind: 'bug', info: null};
+async function openReport(pre = {}) {
+  closeMenus(); closePalette(); $('#settings').classList.remove('open');
+  RP.kind = pre.kind || RP.kind || 'bug';
+  const kinds = {bug: 'Bug', missing: 'Game not found', launch: "Game won't launch", display: 'Window / display problem', idea: 'Idea'};
+  $('#reportSheet').innerHTML = `
+    <div class="m-head"><h2>Report a problem<small>Found a bug or something that doesn't work? Tell us and it gets fixed.</small></h2>
+      <button class="x" data-action="close-modal">${I.x}</button></div>
+    <form class="m-body" id="reportForm">
+      <div class="field"><label>What kind of problem?</label>
+        <div class="rkinds">${Object.entries(kinds).map(([k, l]) => `<button type="button" data-rkind="${k}" class="${RP.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Short title</label>
+        <input class="input" name="title" maxlength="120" placeholder="e.g. Fortnite doesn't show up after scanning" value="${esc(pre.title || '')}"></div>
+      <div class="field"><label>What happened?</label>
+        <textarea class="input" name="details" rows="4" maxlength="4000" placeholder="What did you expect, and what happened instead? Error messages help a lot.">${esc(pre.details || '')}</textarea></div>
+      <div class="field"><label>How to make it happen again <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+        <textarea class="input" name="steps" rows="2" maxlength="2000" placeholder="1. Open GameHub&#10;2. Click …"></textarea></div>
+      <div class="box" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+        <label class="rchk"><input type="checkbox" name="include_info" checked><span><b>Include PC info</b>
+          <small>GameHub version, Windows version, graphics mode and how many games it found. No names or personal files.</small></span></label>
+        <label class="rchk"><input type="checkbox" name="include_log" checked><span><b>Include GameHub's log</b>
+          <small>The last lines of GameHub's log, so the error can be found. Your Windows user name is hidden.</small></span></label>
+        <details><summary>See exactly what's included</summary><div class="rinfo" id="rinfo">Loading…</div></details>
+      </div>
+      <div class="form-foot">
+        <div class="note">Opens GitHub in your browser with everything filled in. You need a free GitHub account to press <b>Submit</b> there. No account? Save it as a file and send it to the person who gave you GameHub.</div>
+        <button type="button" class="btn" data-action="report-save">${I.save}Save as file</button>
+        <button type="submit" class="btn grad">${I.ext}Send on GitHub</button></div>
+    </form>`;
+  $('#reportDlg').classList.add('open');
+  const f = $('#reportForm');
+  f.addEventListener('submit', e => { e.preventDefault(); sendReport('open'); });
+  f.addEventListener('click', e => { const b = e.target.closest('[data-rkind]'); if (!b) return;
+    RP.kind = b.dataset.rkind; f.querySelectorAll('[data-rkind]').forEach(x => x.classList.toggle('on', x === b)); });
+  setTimeout(() => f.elements.namedItem(pre.title ? 'details' : 'title').focus(), 60);
+  try {
+    RP.info = await api('/api/report', {action: 'info'});
+    const box = $('#rinfo');
+    if (box) box.textContent = RP.info.info + (RP.info.log ? '\n\n--- log (last lines) ---\n' + RP.info.log : '');
+  } catch (e) { const box = $('#rinfo'); if (box) box.textContent = e.message; }
+}
+async function sendReport(action) {
+  const f = $('#reportForm'); if (!f) return;
+  const v = n => f.elements.namedItem(n);
+  const body = {action, kind: RP.kind, title: v('title').value, details: v('details').value, steps: v('steps').value,
+    include_info: v('include_info').checked, include_log: v('include_log').checked};
+  if (!body.title.trim()) { v('title').focus(); return toast('Give the problem a short title', true); }
+  if (!body.details.trim()) { v('details').focus(); return toast('Describe what happened', true); }
+  f.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const r = await api('/api/report', body);
+    closeModals();
+    toast(action === 'save' ? `Report saved: <b>${esc(r.path)}</b>` : 'GitHub opened in your browser. Check it and press <b>Submit new issue</b>. Thanks!');
+  } catch (e) { toast(esc(e.message), true); f.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+
 /* ================================================================ scan */
 function setScanUI(sc) {
   const b = $('#scanBtn');
@@ -1460,7 +1544,8 @@ function showMenu(g, x, y) {
     <button data-m="fav">${I.star}${g.favorite ? 'Remove from favorites' : 'Add to favorites'}</button>
     <button data-m="vr">${I.vr}${g.vr ? 'Remove from VR library' : 'Add to VR library'}</button>
     <button data-m="hide">${g.hidden ? I.eye : I.eyeoff}${g.hidden ? 'Unhide' : 'Hide'}</button>
-    <button data-m="remove" class="danger">${I.trash}Remove from launcher</button>`;
+    <button data-m="remove" class="danger">${I.trash}Remove from launcher</button><hr>
+    <button data-m="report">${I.bug}Report a problem with this game</button>`;
   m.style.display = 'block';
   const r = m.getBoundingClientRect();
   m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
@@ -1488,7 +1573,8 @@ document.addEventListener('click', e => {
   else if (d.m) { const g = menuGame; hideMenu();
     ({play: () => play(g.id), detail: () => openDetail(g.id, document.querySelector(`.card[data-id="${CSS.escape(g.id)}"]`)), folder: () => openFolder(g.id),
       fav: () => update(g.id, {favorite: !g.favorite}), vr: () => update(g.id, {vr: !g.vr}, g.vr ? 'Removed from VR library' : 'Added to VR library'),
-      hide: () => update(g.id, {hidden: !g.hidden}), remove: () => removeGame(g.id), direct: () => toggleDirect(g)})[d.m](); }
+      hide: () => update(g.id, {hidden: !g.hidden}), remove: () => removeGame(g.id), direct: () => toggleDirect(g),
+      report: () => openReport({kind: 'launch', title: `${g.name} (${g.source})`})})[d.m](); }
   else if (d.toggle) { if (d.toggle === 'opengl') S.settings.opengl_failed = false;
     saveSettings({[d.toggle]: !S.settings[d.toggle]});
     if (d.toggle === 'opengl') toast('Close GameHub (Quit from the tray icon) and open it again to switch graphics mode'); }
@@ -1506,7 +1592,8 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-pkreset')) update(PK.gid, {[PK.kind]: ''}, 'Back to automatic').then(pkRender);
   else if (d.rmfolder) { const f = [...S.settings.extra_folders]; f.splice(+d.rmfolder, 1); saveSettings({extra_folders: f}); }
   else if (d.action) ({
-    scan: startScan, add: addGame, settings: openSettings, side: toggleSide, palette: openPalette, 'close-modal': closeModals, 'close-detail': closeDetail,
+    scan: startScan, add: addGame, settings: openSettings, report: () => openReport(), 'report-send': () => sendReport('open'),
+    'report-save': () => sendReport('save'), side: toggleSide, palette: openPalette, 'close-modal': closeModals, 'close-detail': closeDetail,
     'cancel-scan': () => api('/api/scan/cancel', {}),
     'add-folder': () => api('/api/pick', {kind: 'folder'}).then(r => { if (r.path && !(S.settings.extra_folders || []).includes(r.path)) saveSettings({extra_folders: [...(S.settings.extra_folders || []), r.path]}); }),
     'crack-create': () => crackedFolder('create'),
@@ -1590,6 +1677,7 @@ window.addEventListener('unhandledrejection', e => toast('Error: ' + esc(e.reaso
 $('#findIco').innerHTML = I.search; $('#palIco').innerHTML = I.search;
 $('#addBtn').innerHTML = `${I.plus}<span>Add game</span>`;
 $('#settingsBtn').innerHTML = `${I.gear}<span class="lb">Settings</span>`;
+$('#reportBtn').innerHTML = `${I.bug}<span class="lb">Report a problem</span>`;
 $('#sideBtn').innerHTML = `<svg class="collapse-ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span class="lb">Collapse sidebar</span>`;
 setSide(localStorage.getItem('gl-side') === 'mini', false);
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('side-anim')));

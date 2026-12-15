@@ -1,4 +1,4 @@
-GameHub 1.0 - third-party software
+GameHub 1.1 - third-party software
 =========================================
 
 GameHub is written in Python and ships with these components:
