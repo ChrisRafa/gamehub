@@ -1,3 +1,4 @@
+import json
 import os
 
 import pytest
@@ -141,3 +142,45 @@ def test_suggest_cracked_folder_name():
 
 def test_norm_is_case_and_slash_insensitive():
     assert scanner.norm(r"C:\Games\X") == scanner.norm("c:/games/x/")
+
+
+# ---------------------------------------------------------------- Epic (new per-user launcher)
+def test_epic_registry_entries(tmp_path):
+    game = make_files(tmp_path / "Fortnite", {"Win64/FortniteBootstrapper.exe": 5_000_000})
+    entries = [
+        {"displayname": "Fortnite", "installlocation": str(game),
+         "displayicon": str(game / "Win64" / "FortniteBootstrapper.exe") + ",0",
+         "epicappid": "fn:4fe75bbc5a674f4f9b356b5c90567da5:Fortnite"},
+        {"displayname": "Some Program", "installlocation": str(game)},               # not Epic
+        {"displayname": "Gone", "installlocation": str(tmp_path / "missing"),       # uninstalled
+         "epicappid": "ns:cid:Gone"},
+        {"displayname": "Broken", "installlocation": str(game), "epicappid": "bad"},  # malformed id
+    ]
+    games = scanner.scan_epic_registry(entries)
+    assert len(games) == 1
+    g = games[0]
+    assert g["id"] == "epic:Fortnite" and g["source"] == "Epic" and g["name"] == "Fortnite"
+    assert g["exe"].endswith("FortniteBootstrapper.exe")
+    assert g["launch_uri"] == ("com.epicgames.launcher://apps/fn%3A4fe75bbc5a674f4f9b356b5c90567da5"
+                               "%3AFortnite?action=launch&silent=true")
+
+
+def test_epic_registry_missing_icon_falls_back_to_folder_exe(tmp_path):
+    game = make_files(tmp_path / "Clone Drone", {"Clone Drone.exe": 5_000_000})
+    entries = [{"displayname": "Clone Drone", "installlocation": str(game),
+                "displayicon": str(game / "deleted.exe"), "epicappid": "a:b:c83b"}]
+    assert scanner.scan_epic_registry(entries)[0]["exe"].endswith("Clone Drone.exe")
+
+
+def test_epic_manifest_and_registry_not_duplicated(tmp_path, monkeypatch):
+    game = make_files(tmp_path / "Game", {"Game.exe": 5_000_000})
+    man = tmp_path / "pd" / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+    man.mkdir(parents=True)
+    (man / "x.item").write_text(json.dumps({
+        "AppName": "Game", "DisplayName": "Game", "InstallLocation": str(game), "LaunchExecutable": "Game.exe",
+        "CatalogNamespace": "ns", "CatalogItemId": "cid", "AppCategories": ["public", "games"]}))
+    monkeypatch.setenv("ProgramData", str(tmp_path / "pd"))
+    reg = scanner.scan_epic_registry([{"installlocation": str(game), "epicappid": "ns:cid:Game"},
+                                      {"installlocation": str(game), "epicappid": "ns:cid2:Other"}])
+    monkeypatch.setattr(scanner, "scan_epic_registry", lambda: reg)
+    assert sorted(g["id"] for g in scanner.scan_epic()) == ["epic:Game", "epic:Other"]

@@ -6,7 +6,7 @@
 
 **All your PC games in one place.** GameHub finds the games installed on your PC, from every store, and lets you launch them from one good-looking library, with covers, play time, favorites and a VR library.
 
-**Download:** `GameHub-Setup-v1.1.1.exe` (123 MB), for Windows 10 and 11 (64-bit).
+**Download:** `GameHub-Setup-v1.1.2.exe` (123 MB), for Windows 10 and 11 (64-bit).
 
 ## Features
 
@@ -21,7 +21,7 @@
 
 ## Install
 
-1. Download **GameHub-Setup-v1.1.1.exe** and double-click it.
+1. Download **GameHub-Setup-v1.1.2.exe** and double-click it.
 2. If Windows says **"Windows protected your PC"**, click **More info → Run anyway**. The app isn't code-signed, which is normal for small free apps.
 3. Click **Next → Install → Finish**. No administrator rights are needed.
 4. GameHub opens and scans your PC for games.
@@ -83,6 +83,9 @@ Found a bug, a game that isn't detected, or a game that won't launch?
 The report can include basic PC info (GameHub and Windows version, graphics mode, how many games were found per store) and the last lines of GameHub's log. Your Windows user name is replaced with `<user>`, and you can untick both before sending. Click **See exactly what's included** to read it first. Nothing is sent until you press Submit on GitHub.
 
 ## What's new
+
+**1.1.2**
+- Fixed: games installed with the **new Epic Games launcher** showed up under **Misc** instead of **Epic**.
 
 **1.1.1**
 - Fixed: games whose name contains "crack" (like **Crackdown**) were wrongly put in the **Cracked** group.

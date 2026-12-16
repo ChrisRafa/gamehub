@@ -3,7 +3,7 @@ Game scanner: finds installed games on this PC.
 
 Sources:
   * Steam            (libraryfolders.vdf + appmanifest_*.acf)
-  * Epic Games       (ProgramData manifests)
+  * Epic Games       (ProgramData manifests + the new launcher's uninstall keys)
   * GOG              (registry)
   * Ubisoft Connect  (registry)
   * Xbox / MS Store  (Get-AppxPackage + MicrosoftGame.config)
@@ -471,6 +471,40 @@ def scan_steam():
     return games, [steam] + [os.path.join(lib, "steamapps") for lib in libs_out]
 
 
+def _epic_game(app, name, loc, exe, ns, cid):
+    if exe and not os.path.isfile(exe):
+        exe = None
+    return {
+        "id": f"epic:{app}", "name": name or app, "source": "Epic",
+        "install_dir": loc, "exe": exe or find_exe_in(loc),
+        "launch_uri": f"com.epicgames.launcher://apps/{ns}%3A{cid}%3A{app}?action=launch&silent=true",
+    }
+
+
+EPIC_UNINSTALL = ((winreg.HKEY_CURRENT_USER, winreg.KEY_WOW64_64KEY),
+                  (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY),
+                  (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_32KEY))
+
+
+def scan_epic_registry(entries=None):
+    """The new (2026) Epic Games Launcher installs per user and has no ProgramData manifests. Each game
+    it installs gets an "EpicGames-<app>" uninstall key with EpicAppId = "namespace:catalogId:appName"."""
+    if entries is None:
+        entries = [v for hive, view in EPIC_UNINSTALL
+                   for _, v in reg_subkeys(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", view)]
+    games = []
+    for v in entries:
+        parts = str(v.get("epicappid") or "").split(":")
+        loc = v.get("installlocation") or ""
+        if len(parts) != 3 or not all(parts) or not os.path.isdir(loc):
+            continue
+        ns, cid, app = parts
+        icon = str(v.get("displayicon") or "").split(",")[0].strip('"')
+        exe = icon if icon.lower().endswith(".exe") else None
+        games.append(_epic_game(app, v.get("displayname"), loc, exe, ns, cid))
+    return games
+
+
 def scan_epic():
     games = []
     pd = os.environ.get("ProgramData", r"C:\ProgramData")
@@ -492,14 +526,14 @@ def scan_epic():
         if not os.path.isdir(loc):
             continue
         exe = os.path.join(loc, m.get("LaunchExecutable", "")) if m.get("LaunchExecutable") else None
-        if not exe or not os.path.isfile(exe):
-            exe = find_exe_in(loc)
-        ns, cid = m.get("CatalogNamespace", ""), m.get("CatalogItemId", "")
-        games.append({
-            "id": f"epic:{app}", "name": m.get("DisplayName") or app, "source": "Epic",
-            "install_dir": loc, "exe": exe,
-            "launch_uri": f"com.epicgames.launcher://apps/{ns}%3A{cid}%3A{app}?action=launch&silent=true",
-        })
+        games.append(_epic_game(app, m.get("DisplayName"), loc, exe,
+                                m.get("CatalogNamespace", ""), m.get("CatalogItemId", "")))
+    # Games installed by the new launcher (or both, after an upgrade): the manifest wins, it knows the exe
+    seen = {g["id"] for g in games}
+    for g in scan_epic_registry():
+        if g["id"] not in seen:
+            seen.add(g["id"])
+            games.append(g)
     return games
 
 
