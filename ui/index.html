@@ -90,6 +90,12 @@ svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .side-mini .nav .n.new{position:absolute;top:2px;left:30px;font-size:10px;line-height:15px;padding:0 5px;min-width:16px;text-align:center}
 .side-mini .nav .collapse-ic{transform:scaleX(-1)}
 .side-mini .scanpill{left:calc(50% + 44px)}
+.nav .wn-dot{display:none;width:7px;height:7px;margin-left:auto;margin-right:4px;border-radius:50%;flex:none;background:var(--grad);box-shadow:0 0 8px rgba(124,108,255,.8)}
+.nav.fresh .wn-dot{display:block}
+.side-mini .nav .wn-dot{position:absolute;top:7px;left:35px;margin:0}
+/* short windows: tighten the sidebar so the footer buttons don't get cut off */
+@media (max-height:760px){.side{padding-top:12px}.brand{padding-bottom:12px}.nav-label{padding-top:8px;padding-bottom:4px}
+  .nav{padding-top:6px;padding-bottom:6px}.side-foot{padding-top:6px;margin-top:4px}.side-mini .nav .wn-dot{top:4px}}
 
 .main{position:relative;overflow-y:auto;overflow-x:hidden;min-height:0;padding:0 24px 80px 12px;scroll-behavior:smooth}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 0 14px;margin:0 0 6px}
@@ -617,6 +623,7 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
     <div class="grow"></div>
     <div class="side-foot"><button class="nav" data-action="update-open" id="updateBtn"></button>
       <button class="nav" data-action="side" id="sideBtn"></button>
+      <button class="nav" data-action="whats-new" id="whatsNewBtn" title="What's new"></button>
       <button class="nav" data-action="report" id="reportBtn" title="Report a problem"></button>
       <button class="nav" data-action="settings" id="settingsBtn" title="Settings"></button></div>
   </aside>
@@ -691,7 +698,7 @@ const I = {
   bug: P('<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7M12 11v9M3 13h4M17 13h4M4 7.5l3 2M20 7.5l-3 2M4 19l3-2M20 19l-3-2"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   save: P('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),
-  spark: P('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+  gift: P('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
   upd: P('<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>'),
   check: P('<path d="M20 6 9 17l-5-5"/>'), alert: P('<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>'),
 };
@@ -1227,7 +1234,7 @@ const COMMANDS = [
   {k: 'settings', label: 'Settings', words: 'settings options preferences folders', ic: I.gear},
   {k: 'report', label: 'Report a problem', words: 'report bug issue problem crash help feedback idea', ic: I.bug},
   {k: 'update', label: 'Check for updates', words: 'update upgrade new version download install', ic: I.upd},
-  {k: 'whatsnew', label: "What's new", words: 'whats new changes changelog release notes version', ic: I.spark},
+  {k: 'whatsnew', label: "What's new", words: 'whats new changes changelog release notes version', ic: I.gift},
 ];
 function openPalette() { if (UP.busy) return openUpdate(); closeMenus(); $('#palette').classList.add('open'); $('#pq').value = ''; palRender(); setTimeout(() => $('#pq').focus(), 40); }
 function closePalette() { $('#palette').classList.remove('open'); $('#pq').blur(); }
@@ -1447,7 +1454,7 @@ function openSettings() {
         <div class="ai-note"><b>AI disclaimer:</b> GameHub was made with heavy use of AI. Most of the code, the design and the logo were generated with AI tools and then tested and adjusted by a person. It may have bugs. Use it at your own risk.</div>
         <div class="rowf" style="margin-top:12px;flex-wrap:wrap;gap:8px">
           <button class="btn sm" data-action="update-check" id="updCheckBtn">${I.upd}Check for updates</button>
-          <button class="btn sm" data-action="whats-new">${I.spark}What's new</button>
+          <button class="btn sm" data-action="whats-new">${I.gift}What's new</button>
           <button class="btn sm" data-action="report">${I.bug}Report a problem</button></div>
         <div class="toggle ${st.update_check ? 'on' : ''}" data-toggle="update_check" style="margin-top:14px;padding-bottom:0;border-top:1px solid var(--line)"><div class="txt"><b>Check for updates automatically</b>
           <small>Asks GitHub for a newer GameHub version now and then. Nothing about you or your games is sent.</small></div><div class="sw"></div></div></div>
@@ -1613,7 +1620,7 @@ async function openWhatsNew(manual = false) {
   let r;
   try { r = await api('/api/whats-new', {action: 'get'}); } catch (e) { return toast(esc(e.message), true); }
   const auto = !manual && S.whats_new;
-  if (S.whats_new) { S.whats_new = false; api('/api/whats-new', {action: 'seen'}).catch(() => {}); }  // shown once
+  if (S.whats_new) { S.whats_new = false; $('#whatsNewBtn').classList.remove('fresh'); api('/api/whats-new', {action: 'seen'}).catch(() => {}); }  // shown once
   const secs = r.sections || [];
   $('#whatsNewSheet').innerHTML = `
     <div class="m-head"><h2>${auto ? `<span class="wn-badge">${I.spark}Updated</span><br>` : ''}What's new in GameHub ${esc(r.version)}
@@ -1633,6 +1640,7 @@ function setUpdateBtn() {
   b.classList.toggle('show', !!S.update);
   b.innerHTML = `${I.upd}<span class="lb">Update to ${esc(S.update ? S.update.version : '')}</span>`;
   b.title = S.update ? `Update to ${S.update.version}` : '';  // the label may be cut off
+  $('#whatsNewBtn').classList.toggle('fresh', !!S.whats_new);  // dot until this version's notes are seen
 }
 function openUpdate() {
   if (UP.busy) return $('#updateDlg').classList.add('open');
@@ -1932,6 +1940,7 @@ $('#findIco').innerHTML = I.search; $('#palIco').innerHTML = I.search;
 $('#addBtn').innerHTML = `${I.plus}<span>Add game</span>`;
 $('#settingsBtn').innerHTML = `${I.gear}<span class="lb">Settings</span>`;
 $('#reportBtn').innerHTML = `${I.bug}<span class="lb">Report a problem</span>`;
+$('#whatsNewBtn').innerHTML = `${I.gift}<span class="lb">What's new</span><i class="wn-dot"></i>`;
 $('#sideBtn').innerHTML = `<svg class="collapse-ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span class="lb">Collapse sidebar</span>`;
 setSide(localStorage.getItem('gl-side') === 'mini', false);
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('side-anim')));
