@@ -15,6 +15,7 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.parse
 import urllib.request
 
@@ -59,11 +60,19 @@ def _norm(s):
     return re.sub(r"[^a-z0-9]", "", s)
 
 
+def _name_entry_ok(v):
+    """A cached Steam name: the name, or {"miss": unix time} when the store didn't know it."""
+    if isinstance(v, str):
+        return bool(v)  # an empty name is damage: drop it so the name is looked up again
+    miss = v.get("miss") if isinstance(v, dict) else None
+    return isinstance(miss, (int, float)) and not isinstance(miss, bool)
+
+
 class Art:
     def __init__(self):
         os.makedirs(ART_DIR, exist_ok=True)
         self.steam = scanner.steam_path()
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()  # re-entrant: _load_names() takes it, also when called with it held
         self.key_locks = {}
         try:
             with open(APPID_CACHE, "r", encoding="utf-8") as f:
@@ -166,6 +175,56 @@ class Art:
             except (OSError, ValueError):
                 self.vrcats = {}
         return self.vrcats
+
+    # ------------------------------------------------------------ real names for "appid_123" Steam games
+    def _load_names(self):
+        with self.lock:  # loaded once, even when two threads ask at the same time
+            if not hasattr(self, "steamnames"):
+                try:
+                    with open(os.path.join(ART_DIR, "steamnames.json"), "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                except (OSError, ValueError):
+                    data = {}
+                # a damaged or hand-edited file: keep only names and {"miss": time} entries
+                self.steamnames = {k: v for k, v in data.items() if _name_entry_ok(v)} if isinstance(data, dict) else {}
+            return self.steamnames
+
+    def steam_name(self, appid):
+        """The store name of a Steam app from the cache, or None (no network)."""
+        v = self._load_names().get(str(appid))
+        return v if isinstance(v, str) and v else None
+
+    NAME_RETRY = 24 * 3600  # an app the store doesn't know (or no internet): ask again a day later
+
+    def fetch_steam_name(self, appid):
+        """Ask Steam's store for an app's name (only the app id is sent). Cached; None if unknown."""
+        appid = str(appid)
+        with self.lock:
+            names = self._load_names()
+            v = names.get(appid)
+        if isinstance(v, str) and v:
+            return v
+        if isinstance(v, dict) and time.time() - v.get("miss", 0) < self.NAME_RETRY:
+            return None
+        name = ""
+        try:
+            url = f"https://store.steampowered.com/api/appdetails?appids={urllib.parse.quote(appid)}&filters=basic"
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=10) as r:
+                data = json.load(r).get(appid) or {}
+            name = ((data.get("data") or {}).get("name") or "").strip() if data.get("success") else ""
+        except Exception:
+            pass
+        with self.lock:
+            names[appid] = name or {"miss": time.time()}
+            path = os.path.join(ART_DIR, "steamnames.json")
+            try:
+                os.makedirs(ART_DIR, exist_ok=True)
+                with open(path + ".tmp", "w", encoding="utf-8") as f:
+                    json.dump(names, f, ensure_ascii=False)
+                os.replace(path + ".tmp", path)
+            except OSError:
+                pass
+        return name or None
 
     def appid_of(self, g, online):
         appid = g.get("appid") or (g["id"][6:] if g.get("id", "").startswith("steam:") else None)

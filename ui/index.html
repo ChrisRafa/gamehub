@@ -360,7 +360,7 @@ select.input option{background:#151826}
 .m-head{display:flex;align-items:center;padding:24px 26px 0}
 .m-head h2{font:750 26px var(--display);letter-spacing:-.5px;flex:1}
 .m-body{padding:18px 26px 26px;display:flex;flex-direction:column;gap:16px}
-.x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .2s}
+.x{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .2s}
 .x:hover{background:rgba(255,255,255,.14)}
 .box{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:18px}
 .box h4{font:700 15px var(--display);margin-bottom:3px}
@@ -442,7 +442,7 @@ select.input option{background:#151826}
 .ca-opt b{font:700 15px var(--display)}
 .ca-opt small{color:var(--muted);font-size:12.5px;line-height:1.4}
 .ca-opt.exit:hover .ci{background:rgba(255,107,129,.18);color:var(--danger)}
-.ca-dont{margin:0 -12px}
+.ca-dont{margin:0;padding-left:16px;padding-right:16px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-top:10px}
 .seg button{flex:1;padding:8px 10px;border-radius:9px;color:var(--soft);font-weight:600;font-size:13px;transition:background .2s,color .2s}
 .seg button:hover{color:var(--text)}
@@ -484,6 +484,35 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
 .report .form-foot{flex-wrap:wrap;align-items:center}
 .report .form-foot .note{flex:1;min-width:200px;color:var(--muted);font-size:12px}
 
+/* "What's new" + update windows */
+.wn{width:min(560px,100%)}
+.wn .m-head{align-items:flex-start}
+.wn .m-head h2 small{display:block;font:500 13.5px/1.4 var(--font);letter-spacing:0;color:var(--muted);margin-top:6px}
+.wn-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font:700 11.5px var(--font);letter-spacing:.4px;
+  text-transform:uppercase;color:#fff;background:linear-gradient(135deg,rgba(var(--tint),.9),rgba(168,85,247,.9));margin-bottom:10px}
+.wn-ver{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:16px 18px}
+.wn-ver + .wn-ver{margin-top:10px}
+.wn-ver .vh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.wn-ver .vh b{font:700 16px var(--display)}
+.wn-ver .vh span{color:var(--muted);font-size:12px}
+.md{font-size:13.5px;line-height:1.55;color:var(--soft);overflow-wrap:anywhere}
+.md h4{font:700 12px var(--font);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.md h4:first-child{margin-top:2px}
+.md ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.md li::marker{color:rgb(var(--tint))}
+.md b{color:var(--text,#fff)}
+.md code{font:12px ui-monospace,Consolas,monospace;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.08)}
+.md p{margin:4px 0}
+.wn-scroll{max-height:min(52vh,460px);overflow:auto;padding-right:4px}
+.up-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.up-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,rgb(var(--tint)),#a855f7);transition:width .3s var(--ease)}
+.up-msg{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:18px}
+.wn .form-foot{flex-wrap:wrap;align-items:center}
+.wn .form-foot .note{flex:1;min-width:200px;color:var(--muted);font-size:12px}
+#updateBtn{display:none;color:#fff;background:linear-gradient(135deg,rgba(var(--tint),.28),rgba(168,85,247,.22));border:1px solid rgba(var(--tint),.45)}
+#updateBtn.show{display:flex}
+#updateBtn .lb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 .pal{place-items:start center;padding-top:13vh}
 .pal-box{width:min(660px,100%);border-radius:24px;overflow:hidden;background:rgba(18,20,30,.86);backdrop-filter:blur(30px) saturate(1.5);
   border:1px solid var(--line2);box-shadow:0 50px 120px -20px rgba(0,0,0,.95);transform:translateY(-12px) scale(.97);transition:transform .45s var(--spring)}
@@ -520,6 +549,7 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
 .toast .ok{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.15);color:var(--good)}
 .toast .ok svg{width:15px;height:15px}
 .toast.err{border-color:rgba(255,107,129,.45)} .toast.err .ok{background:rgba(255,107,129,.15);color:var(--danger)}
+.toast .ok.info{background:rgba(255,255,255,.1);color:var(--muted)}
 .toast.out{opacity:0;transform:translateY(10px) scale(.96);transition:all .35s var(--ease)}
 @keyframes tin{from{opacity:0;transform:translateY(16px) scale(.9)}}
 .scanpill{position:fixed;left:calc(50% + 131px);bottom:26px;transform:translate(-50%,30px);z-index:85;display:flex;align-items:center;gap:14px;
@@ -538,6 +568,37 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
 ::view-transition-group(poster){animation-duration:.55s;animation-timing-function:var(--ease)}
 ::view-transition-old(poster),::view-transition-new(poster){animation:none;mix-blend-mode:normal;height:100%;object-fit:cover;overflow:clip}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ------------------------------------------------ buttons, switches and checkboxes (soft pill style)
+   Regular buttons: frosted pill with a thin light outline. Main actions: solid, light pill with dark text.
+   Switches: on = dark track with a light knob, off = light track with a dark knob. */
+.btn{border-radius:99px;font-weight:500;letter-spacing:.2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.42)}
+.btn.tall,.btn.sm{border-radius:99px}
+.btn.grad{background:#dcd8ff;color:#15132b;border:1px solid rgba(255,255,255,.5);font-weight:600;
+  box-shadow:0 10px 26px -14px rgba(var(--tint),.9),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.grad:hover{filter:none;background:#e9e6ff;box-shadow:0 14px 32px -14px rgba(var(--tint),1),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.play{border-radius:99px;font-weight:600;background:#f1efff;color:#15132b}
+.btn.play:hover{background:#fff}
+.btn.danger:hover{border-color:rgba(255,107,129,.55)}
+.btn.on-vr{border-color:rgba(34,211,238,.5)}
+.btn.on-star{border-color:rgba(255,209,102,.45)}
+.x{border-color:rgba(255,255,255,.22)}
+.toggle.launch-toggle{padding:14px 18px}
+.folder{padding:10px 12px 10px 14px;border-radius:14px;gap:12px}
+.folder .btn.sm{height:32px}
+.seg{border-radius:99px} .seg button{border-radius:99px}
+.rkinds button{border-color:rgba(255,255,255,.2)}
+.sw{width:52px;height:30px;background:#b9bccb;border:1px solid rgba(255,255,255,.35);transition:background .3s,border-color .3s}
+.sw::after{top:4px;left:4px;width:20px;height:20px;background:#1d1f29;box-shadow:none;transition:transform .4s var(--spring),background .3s}
+.toggle.on .sw{background:#14151c;border-color:rgba(255,255,255,.14);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.toggle.on .sw::after{background:#ece9f6;transform:translateX(22px);box-shadow:0 0 12px rgba(var(--tint),.35)}
+.rm .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.4);background:transparent}
+.rm input:checked~.ck{background:#14151c;border-color:rgba(255,255,255,.3);color:#ece9f6}
+.rchk input{appearance:none;width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid rgba(255,255,255,.4);cursor:pointer;
+  display:grid;place-items:center;transition:background .2s,border-color .2s}
+.rchk input:checked{background:#14151c;border-color:rgba(255,255,255,.3)}
+.rchk input:checked::after{content:"";width:5px;height:10px;margin-top:-2px;border:solid #ece9f6;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media (max-width:1100px){.d-wrap{grid-template-columns:200px minmax(0,1fr);gap:32px;padding-left:32px;padding-right:32px}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -554,7 +615,8 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
     <div class="brand"><img src="/favicon.png" alt=""><div><b>GameHub</b><small id="brandSub">Your games, one place</small></div></div>
     <div id="nav"></div>
     <div class="grow"></div>
-    <div class="side-foot"><button class="nav" data-action="side" id="sideBtn"></button>
+    <div class="side-foot"><button class="nav" data-action="update-open" id="updateBtn"></button>
+      <button class="nav" data-action="side" id="sideBtn"></button>
       <button class="nav" data-action="report" id="reportBtn" title="Report a problem"></button>
       <button class="nav" data-action="settings" id="settingsBtn" title="Settings"></button></div>
   </aside>
@@ -580,6 +642,8 @@ textarea.input::-webkit-scrollbar-corner,textarea.input::-webkit-resizer{backgro
 <div class="overlay" id="addDlg"><div class="modal" id="addSheet"></div></div>
 <div class="overlay" id="pickerDlg"><div class="modal picker" id="pickerSheet"></div></div>
 <div class="overlay" id="reportDlg"><div class="modal report" id="reportSheet"></div></div>
+<div class="overlay" id="whatsNewDlg"><div class="modal wn" id="whatsNewSheet"></div></div>
+<div class="overlay" id="updateDlg"><div class="modal wn" id="updateSheet"></div></div>
 <div class="overlay" id="closeDlg"><div class="modal close-ask" id="closeSheet"></div></div>
 <div class="menu" id="menu"></div>
 <div class="toasts" id="toasts"></div>
@@ -627,6 +691,8 @@ const I = {
   bug: P('<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7M12 11v9M3 13h4M17 13h4M4 7.5l3 2M20 7.5l-3 2M4 19l3-2M20 19l-3-2"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   save: P('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),
+  spark: P('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+  upd: P('<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>'),
   check: P('<path d="M20 6 9 17l-5-5"/>'), alert: P('<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>'),
 };
 
@@ -960,6 +1026,7 @@ async function load({animate = true, keepDetail = false, quiet = false} = {}) {
     // background refresh with nothing new: don't rebuild the page (that made images and the hero flash)
     S = next;
     setScanUI(S.scan);
+    setUpdateBtn();
     if (S.vr_pending) { clearTimeout(load._vr); load._vr = setTimeout(() => load({animate: false, keepDetail: true, quiet: true}).catch(() => {}), 2500); }
     return;
   }
@@ -969,6 +1036,7 @@ async function load({animate = true, keepDetail = false, quiet = false} = {}) {
   if (!animate) $('#main').scrollTop = sc;
   if (detailId && !keepDetail) { if (byId(detailId)) renderDetail(byId(detailId)); else closeDetail(); }
   setScanUI(S.scan);
+  setUpdateBtn();
   if (S.scan.running) pollScan();
   if (S.vr_pending) { clearTimeout(load._vr); load._vr = setTimeout(() => load({animate: false, keepDetail: true, quiet: true}).catch(() => {}), 2500); }
 }
@@ -1158,9 +1226,11 @@ const COMMANDS = [
   {k: 'go:home', label: 'Go Home', words: 'home start', ic: I.home},
   {k: 'settings', label: 'Settings', words: 'settings options preferences folders', ic: I.gear},
   {k: 'report', label: 'Report a problem', words: 'report bug issue problem crash help feedback idea', ic: I.bug},
+  {k: 'update', label: 'Check for updates', words: 'update upgrade new version download install', ic: I.upd},
+  {k: 'whatsnew', label: "What's new", words: 'whats new changes changelog release notes version', ic: I.spark},
 ];
-function openPalette() { closeMenus(); $('#palette').classList.add('open'); $('#pq').value = ''; palRender(); setTimeout(() => $('#pq').focus(), 40); }
-function closePalette() { $('#palette').classList.remove('open'); }
+function openPalette() { if (UP.busy) return openUpdate(); closeMenus(); $('#palette').classList.add('open'); $('#pq').value = ''; palRender(); setTimeout(() => $('#pq').focus(), 40); }
+function closePalette() { $('#palette').classList.remove('open'); $('#pq').blur(); }
 function score(name, q) {
   const n = name.toLowerCase();
   if (n.startsWith(q)) return 4;
@@ -1175,7 +1245,10 @@ function palRender() {
   if (!q) games = visible().sort((a, b) => (b.last_played - a.last_played) || (b.favorite - a.favorite) || byName(a, b)).slice(0, 6);
   else games = visible().map(g => [score(g.name, q) || (g.source.toLowerCase().startsWith(q) ? .5 : 0), g]).filter(x => x[0] > 0)
     .sort((a, b) => b[0] - a[0] || byName(a[1], b[1])).slice(0, 8).map(x => x[1]);
-  const cmds = q ? COMMANDS.filter(c => c.label.toLowerCase().includes(q) || c.words.split(' ').some(w => w.startsWith(q))) : COMMANDS.slice(0, 3);
+  // every word typed has to match the start of a word of the command ("check upd", "whats new", "release notes")
+  const words = c => (c.label + ' ' + c.words).toLowerCase().replace(/['’]/g, '').split(/\s+/);
+  const qw = q.replace(/['’]/g, '').split(/\s+/).filter(Boolean);
+  const cmds = q ? COMMANDS.filter(c => c.label.toLowerCase().includes(q) || qw.every(x => words(c).some(w => w.startsWith(x)))) : COMMANDS.slice(0, 3);
   palItems = [...games.map(g => ({g})), ...cmds.map(c => ({c}))];
   palSel = Math.min(palSel, Math.max(0, palItems.length - 1)); if (!q) palSel = 0;
   let h = '', idx = 0;
@@ -1198,6 +1271,7 @@ function palRun(i, details) {
   if (it.g) return details ? openDetail(it.g.id) : play(it.g.id);
   const k = it.c.k;
   if (k === 'scan') startScan(); else if (k === 'add') addGame(); else if (k === 'settings') openSettings(); else if (k === 'report') openReport();
+  else if (k === 'update') checkUpdates(true); else if (k === 'whatsnew') openWhatsNew(true);  // opens the update window itself
   else if (k.startsWith('go:')) go(k.slice(3));
 }
 $('#pq').addEventListener('input', () => { palSel = 0; palRender(); });
@@ -1298,6 +1372,8 @@ async function pkPick(i) {
 /* ================================================================ close: exit or tray? */
 /* Asked by the Qt window whenever it's closed (✕, Alt+F4, taskbar) and no choice was saved. */
 function showCloseAsk() {
+  // an update is running: show its window instead (qtwin only needs this call not to throw, then waits)
+  if (UP.busy) return openUpdate();
   closeMenus(); closePalette?.();
   $('#closeSheet').innerHTML = `
     <div class="m-head"><h2>Close GameHub?</h2><button class="x" data-action="close-modal">${I.x}</button></div>
@@ -1322,6 +1398,8 @@ async function closeChoice(choice) {
 
 /* ================================================================ settings + add */
 function openSettings() {
+  if (UP.busy) return openUpdate();  // an update is running: show its window, nothing on top of it
+  closeUpdateDlgs();
   closeMenus();
   const st = S.settings, folders = st.extra_folders || [];
   $('#settingsSheet').innerHTML = `
@@ -1367,7 +1445,12 @@ function openSettings() {
         <div class="about"><img src="/logo.png" alt=""><div><b>GameHub</b> <span class="hint" style="margin:0">version ${esc(S.version)}</span>
           <div class="hint" style="margin:4px 0 0">All your PC games in one place. Free, no account, your library stays on your PC.</div></div></div>
         <div class="ai-note"><b>AI disclaimer:</b> GameHub was made with heavy use of AI. Most of the code, the design and the logo were generated with AI tools and then tested and adjusted by a person. It may have bugs. Use it at your own risk.</div>
-        <div class="rowf" style="margin-top:12px"><button class="btn sm" data-action="report">${I.bug}Report a problem</button></div></div>
+        <div class="rowf" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+          <button class="btn sm" data-action="update-check" id="updCheckBtn">${I.upd}Check for updates</button>
+          <button class="btn sm" data-action="whats-new">${I.spark}What's new</button>
+          <button class="btn sm" data-action="report">${I.bug}Report a problem</button></div>
+        <div class="toggle ${st.update_check ? 'on' : ''}" data-toggle="update_check" style="margin-top:14px;padding-bottom:0;border-top:1px solid var(--line)"><div class="txt"><b>Check for updates automatically</b>
+          <small>Asks GitHub for a newer GameHub version now and then. Nothing about you or your games is sent.</small></div><div class="sw"></div></div></div>
       <div class="mono">Library: ${esc(S.library_path)} · v${esc(S.version)}</div>
       <div class="form-foot"><button class="btn grad" data-action="scan">${I.scan}Scan now</button></div>
     </div>`;
@@ -1412,6 +1495,8 @@ async function setAppIcon(id) {
 }
 async function saveSettings(patch) { Object.assign(S.settings, patch); await api('/api/settings', patch); openSettings(); }
 async function addGame() {
+  if (UP.busy) return openUpdate();  // an update is running: show its window, nothing on top of it
+  closeUpdateDlgs();
   closeMenus();
   const r = await api('/api/pick', {kind: 'file'});
   if (!r.path) return;
@@ -1432,6 +1517,8 @@ async function addGame() {
 /* ================================================================ report a problem */
 const RP = {kind: 'bug', info: null};
 async function openReport(pre = {}) {
+  if (UP.busy) return openUpdate();  // an update is running: show its window, nothing on top of it
+  closeUpdateDlgs();
   closeMenus(); closePalette(); $('#settings').classList.remove('open');
   RP.kind = pre.kind || RP.kind || 'bug';
   const kinds = {bug: 'Bug', missing: 'Game not found', launch: "Game won't launch", display: 'Window / display problem', idea: 'Idea'};
@@ -1486,6 +1573,161 @@ async function sendReport(action) {
   } catch (e) { toast(esc(e.message), true); f.querySelectorAll('button').forEach(b => b.disabled = false); }
 }
 
+/* ================================================================ what's new + updates */
+// Tiny Markdown for release notes: # headings, "-" / "1." lists (with indented continuation lines), **bold**,
+// *italic*, `code`, [text](link) shown as text. Everything is escaped; code spans are kept as they are.
+function mdLite(src) {
+  const inline = s => {
+    const codes = [];
+    s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+    s = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g, '$1<i>$2</i>')
+      .replace(/\[([^\]]+)\]\((?:[^()\s]|\([^()]*\))*\)/g, '$1');
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+  };
+  const out = []; let list = null;
+  const flush = () => { if (list) { out.push(`<ul>${list.map(l => `<li>${inline(l)}</li>`).join('')}</ul>`); list = null; } };
+  for (const raw of String(src || '').replace(/\r/g, '').split('\n')) {
+    const line = raw.trimEnd(), m = line.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)$/), h = line.match(/^#{1,4}\s+(.*)$/);
+    if (m) { (list = list || []).push(m[1]); continue; }
+    if (list && /^\s{2,}\S/.test(line)) { list[list.length - 1] += ' ' + line.trim(); continue; }
+    flush();
+    // headings like "### 🛠️ Fixed" or with a flag: drop the emoji only (and the whole heading if that's all
+    // it was). ©, ® and ™ count as pictographic in Unicode, but they're text: keep them.
+    const ht = h && h[1].replace(/^(?:(?![©®™])[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\s])+/u, '');
+    if (h) { if (ht) out.push(`<h4>${inline(ht)}</h4>`); }
+    else if (line.trim()) out.push(`<p>${inline(line.trim())}</p>`);
+  }
+  flush();
+  return out.join('');
+}
+// bytes -> "512 KB" / "9.9 MB" / "120 MB" (rounding never shows "1024 KB" or "10.0 MB")
+const fmtMB = b => { b = +b; if (!(b > 0) || !isFinite(b)) return ''; const kb = Math.round(b / 1024); if (kb < 1024) return `${Math.max(1, kb)} KB`; const mb = b / 1048576; return mb < 9.95 ? `${mb.toFixed(1)} MB` : `${Math.round(mb)} MB`; };
+const UP = {shown: false, timer: 0, polls: 0, busy: false, cancelled: false, installing: false};
+// "What's new" / the update window (not while updating: closing that one cancels the download)
+function closeUpdateDlgs() { ['#whatsNewDlg', '#updateDlg'].forEach(d => $(d).classList.remove('open')); }
+function closeOthers() { closeMenus(); closePalette(); document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); }
+async function openWhatsNew(manual = false) {
+  if (UP.busy) return openUpdate();  // an update is running: show its window, nothing on top of it
+  closeOthers();
+  let r;
+  try { r = await api('/api/whats-new', {action: 'get'}); } catch (e) { return toast(esc(e.message), true); }
+  const auto = !manual && S.whats_new;
+  if (S.whats_new) { S.whats_new = false; api('/api/whats-new', {action: 'seen'}).catch(() => {}); }  // shown once
+  const secs = r.sections || [];
+  $('#whatsNewSheet').innerHTML = `
+    <div class="m-head"><h2>${auto ? `<span class="wn-badge">${I.spark}Updated</span><br>` : ''}What's new in GameHub ${esc(r.version)}
+      <small>${auto ? "Here's what changed since your last version." : 'The changes in this version.'}</small></h2>
+      <button class="x" data-action="close-modal">${I.x}</button></div>
+    <div class="m-body">
+      <div class="wn-scroll">${secs.length ? secs.map(s => `<div class="wn-ver"><div class="vh"><b>Version ${esc(s.version)}</b><span>${esc(s.date)}</span></div>
+        <div class="md">${mdLite(s.notes)}</div></div>`).join('') : '<div class="hint">Bug fixes and improvements.</div>'}</div>
+      <div class="form-foot"><div class="note">${auto ? 'See this again any time in Settings › About.' : ''}</div>
+        <button class="btn grad" data-action="close-modal">Got it</button></div>
+    </div>`;
+  $('#whatsNewDlg').classList.add('open');
+  setTimeout(() => $('#whatsNewSheet .btn.grad')?.focus(), 60);
+}
+function setUpdateBtn() {
+  const b = $('#updateBtn');
+  b.classList.toggle('show', !!S.update);
+  b.innerHTML = `${I.upd}<span class="lb">Update to ${esc(S.update ? S.update.version : '')}</span>`;
+  b.title = S.update ? `Update to ${S.update.version}` : '';  // the label may be cut off
+}
+function openUpdate() {
+  if (UP.busy) return $('#updateDlg').classList.add('open');
+  const u = S.update; if (!u) return;
+  closeOthers();
+  UP.shown = true;
+  const auto = S.can_self_update && u.verified === true;
+  $('#updateSheet').innerHTML = `
+    <div class="m-head"><h2><span class="wn-badge">${I.upd}Update available</span><br>GameHub ${esc(u.version)} is here
+      <small>You have version ${esc(u.current)}.${u.size ? ` Download size ${fmtMB(u.size)}.` : ''}</small></h2>
+      <button class="x" data-action="close-modal">${I.x}</button></div>
+    <div class="m-body">
+      <div class="wn-scroll"><div class="wn-ver"><div class="md">${mdLite(u.notes) || 'Bug fixes and improvements.'}</div></div></div>
+      <div id="upProg" style="display:none"><div class="up-bar"><i id="upFill"></i></div><div class="up-msg" id="upMsg"></div></div>
+      <div class="form-foot"><div class="note">${auto
+          ? 'GameHub closes, removes the old version, installs the new one and opens again. Your library, play time and settings are kept.'
+          : S.can_self_update ? 'This update has to be installed by hand: download it from GitHub and run it.'
+          : 'This copy runs from the source code, so it can\'t update itself. Get the new version from GitHub.'}</div>
+        <button class="btn" data-action="close-modal" id="upLater">Later</button>
+        <button class="btn grad" data-action="${auto ? 'update-now' : 'update-page'}" id="upGo">${auto ? `${I.upd}Update now` : `${I.ext}Open download page`}</button></div>
+    </div>`;
+  $('#updateDlg').classList.add('open');
+  setTimeout(() => $('#upGo')?.focus(), 60);
+}
+function upProgress(pct, msg) {
+  $('#upProg').style.display = ''; $('#upFill').style.width = `${Math.max(2, Math.min(100, pct))}%`; $('#upMsg').innerHTML = msg;
+}
+function cancelUpdate() {
+  if (!UP.busy || UP.installing) return;
+  UP.cancelled = true;
+  api('/api/app-update', {action: 'cancel'}).catch(() => {});
+}
+async function updateNow() {
+  if (UP.busy) return;
+  UP.busy = true; UP.cancelled = false;
+  const go = $('#upGo'), later = $('#upLater');
+  go.disabled = true;
+  try {
+    let st = await api('/api/app-update', {action: 'download'});
+    if (UP.cancelled) api('/api/app-update', {action: 'cancel'}).catch(() => {});  // cancelled while it was starting
+    later.textContent = 'Cancel';
+    later.dataset.action = 'update-cancel';
+    while (st.status === 'downloading' && !UP.cancelled) {
+      upProgress(st.total ? st.done / st.total * 100 : 3, `Downloading… ${fmtMB(st.done) || '0 MB'}${st.total ? ' of ' + fmtMB(st.total) : ''}`);
+      await new Promise(ok => setTimeout(ok, 400));
+      st = await api('/api/app-update', {action: 'status'});
+    }
+    if (UP.cancelled || st.status === 'cancelled') throw Object.assign(new Error('Update cancelled'), {quiet: true});
+    if (st.status !== 'ready') throw new Error(st.error || 'Download failed');
+    UP.installing = true;
+    later.disabled = true;
+    upProgress(100, 'Installing… GameHub will close and open again by itself.');
+    await api('/api/app-update', {action: 'install'});
+    api('/api/window', {action: 'quit'}).catch(() => {});  // the setup waits for GameHub to close
+  } catch (e) {
+    UP.installing = false;
+    toast(esc(e.message), !e.quiet, false, e.quiet);  // a cancel isn't an error, nor a success
+    if (go.isConnected) {
+      go.disabled = false; later.disabled = false; later.textContent = 'Later'; later.dataset.action = 'close-modal';
+      $('#upProg').style.display = 'none';
+    }
+  } finally {
+    if (!UP.installing) UP.busy = false;
+  }
+}
+async function checkUpdates(manual) {
+  const b = manual && $('#updCheckBtn');
+  if (b) { b.disabled = true; b.innerHTML = `${I.upd}Checking…`; }
+  try {
+    const r = await api('/api/app-update', {action: 'check'});
+    S.update = r.available ? r : null; setUpdateBtn();
+    if (r.available && (manual || (!UP.shown && !document.querySelector('.overlay.open')))) openUpdate();
+    else if (manual) toast(`You have the latest version (${esc(r.current)})`);
+  } catch (e) { if (manual) toast("Couldn't check for updates. Are you online?", true); }
+  finally { if (b && b.isConnected) { b.disabled = false; b.innerHTML = `${I.upd}Check for updates`; } }
+}
+// The app checks GitHub by itself a few seconds after it starts (and every few hours): pick up the result
+function watchUpdates() {
+  clearTimeout(UP.timer);
+  UP.timer = setTimeout(async () => {
+    try {
+      const s = await api('/api/state');
+      S.update = s.update; setUpdateBtn();
+      if (S.update && !UP.shown && !document.querySelector('.overlay.open')) openUpdate();
+    } catch (e) { /* try again later */ }
+    watchUpdates();
+  }, [15e3, 60e3][UP.polls++] || 30 * 60e3);  // shortly after start, once more a minute later, then every half hour
+}
+function afterStart() {
+  setUpdateBtn();
+  if (S.whats_new) openWhatsNew();
+  else if (S.update && !UP.shown) openUpdate();
+  watchUpdates();
+}
+
 /* ================================================================ scan */
 function setScanUI(sc) {
   const b = $('#scanBtn');
@@ -1527,11 +1769,18 @@ function pollScan(quiet = false) {
 }
 
 /* ================================================================ chrome: menus, toasts */
-function closeModals() { document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); hideMenu(); }
+function closeModals() {
+  // closing the update window while it downloads cancels the download (it would otherwise install unseen)
+  if (UP.busy && $('#updateDlg').classList.contains('open')) cancelUpdate();
+  // while installing, the update window stays: GameHub is about to close for the setup anyway
+  document.querySelectorAll('.overlay.open').forEach(o => { if (!(UP.installing && o.id === 'updateDlg')) o.classList.remove('open'); });
+  hideMenu();
+}
 function closeMenus() { hideMenu(); }
-function toast(html, err, custom) {
+// err: red alert icon; custom: no icon (html brings its own); info: neutral "i" instead of the green tick
+function toast(html, err, custom, info) {
   const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : '');
-  t.innerHTML = (custom ? '' : `<span class="ok">${err ? I.alert : I.check}</span>`) + `<span>${html}</span>`;
+  t.innerHTML = (custom ? '' : `<span class="ok${info && !err ? ' info' : ''}">${err ? I.alert : info ? I.info : I.check}</span>`) + `<span>${html}</span>`;
   $('#toasts').appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, err || /data-undo|view-new/.test(html) ? 8000 : 3000);
 }
@@ -1593,14 +1842,19 @@ document.addEventListener('click', e => {
   else if (d.rmfolder) { const f = [...S.settings.extra_folders]; f.splice(+d.rmfolder, 1); saveSettings({extra_folders: f}); }
   else if (d.action) ({
     scan: startScan, add: addGame, settings: openSettings, report: () => openReport(), 'report-send': () => sendReport('open'),
-    'report-save': () => sendReport('save'), side: toggleSide, palette: openPalette, 'close-modal': closeModals, 'close-detail': closeDetail,
+    'report-save': () => sendReport('save'), 'whats-new': () => openWhatsNew(true), 'update-open': openUpdate,
+    'update-check': () => checkUpdates(true), 'update-now': updateNow,
+    'update-page': () => api('/api/app-update', {action: 'page'}).then(closeModals).catch(e => toast(esc(e.message), true)),
+    'update-cancel': cancelUpdate,
+    side: toggleSide, palette: openPalette, 'close-modal': closeModals, 'close-detail': closeDetail,
     'cancel-scan': () => api('/api/scan/cancel', {}),
     'add-folder': () => api('/api/pick', {kind: 'folder'}).then(r => { if (r.path && !(S.settings.extra_folders || []).includes(r.path)) saveSettings({extra_folders: [...(S.settings.extra_folders || []), r.path]}); }),
     'crack-create': () => crackedFolder('create'),
     'crack-choose': () => crackedFolder('choose'),
     'sgdb-save': saveSgdbKey,
     'seen-all': () => { markSeen('all'); toast('All caught up'); },
-    'view-new': () => { t.closest('.toast')?.remove(); closeModals(); closeDetail(); go('new'); },
+    'view-new': () => { t.closest('.toast')?.remove(); if (UP.busy) return openUpdate();  // closeModals() would cancel it
+      closeModals(); closeDetail(); go('new'); },
     'sgdb-site': () => window.open(SGDB_KEY_PAGE, '_blank'),
     'sgdb-remove': () => api('/api/settings', {sgdb_key: ''}).then(() => { S.settings.sgdb = false; openSettings(); toast('SteamGridDB key removed'); }),
     restore: () => { const ids = [...document.querySelectorAll('.rm input:checked')].map(c => c.value); if (ids.length) restoreGames(ids); },
@@ -1696,7 +1950,8 @@ function markReady() {
     })));
 }
 document.documentElement.classList.add('booting');  // no fades while the window is still hidden
-load({animate: false}).then(() => { markReady(); if (!S.games.length && !S.scan.running) startScan(); else autoScan(); })
+load({animate: false}).then(() => { markReady(); if (!S.games.length && !S.scan.running) startScan(); else autoScan();
+    setTimeout(afterStart, 700); })
   .catch(e => { $('#view').innerHTML = `<div class="empty"><h3>Can't reach GameHub</h3><p>${esc(e.message)}. Close this window and open GameHub again.</p></div>`; markReady(); });
 </script>
 </body>

@@ -21,10 +21,10 @@ import appicon
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_NAME = "GameHub"
 OLD_NAME = "Game Launcher"  # the name before 1.0: its shortcuts and folder are replaced
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 INSTALL_DIR = os.path.join(os.environ["LOCALAPPDATA"], "Programs", APP_NAME)
-APP_FILES = ["launcher.py", "scanner.py", "library.py", "icons.py", "art.py", "sgdb.py", "appicon.py", "qtwin.py", "icon.png", "icon_classic.png", "icon_gamehub.png",
-             "uninstall.py", os.path.join("ui", "index.html"), os.path.join("ui", "logo.png")]
+APP_FILES = ["launcher.py", "scanner.py", "library.py", "icons.py", "art.py", "sgdb.py", "appicon.py", "qtwin.py",
+             "updater.py", "icon.png", "icon_classic.png", "icon_gamehub.png", "uninstall.py", "CHANGELOG.md", os.path.join("ui", "index.html"), os.path.join("ui", "logo.png")]
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\GameLauncher"
 
 

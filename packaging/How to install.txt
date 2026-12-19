@@ -21,7 +21,7 @@ WHAT YOU NEED
 
 INSTALL (about 1 minute)
 ------------------------
-  1. Double-click  GameHub-Setup-v1.1.2.exe
+  1. Double-click  GameHub-Setup-v1.2.0.exe
 
   2. Windows may show a blue box saying "Windows protected your PC".
      This is normal for apps from small developers that haven't paid for a
@@ -122,6 +122,16 @@ Something broken, a game not found, or a game that won't start? Tell us:
   Click "See exactly what's included" to read it first, or untick the boxes.
 
 
+WHAT'S NEW IN 1.2
+-----------------
+  * GameHub updates itself: when a new version is out it tells you, and
+    "Update now" installs it and opens GameHub again.
+  * A "What's new" window appears after every update.
+  * Steam games with a placeholder name like "appid_674940" (for example
+    Stick Fight: The Game) now show their real name.
+  * Updating removes the old version's files first, so nothing unnecessary
+    is left behind.
+
 WHAT'S NEW IN 1.1
 -----------------
   * 1.1.2: games installed with the new Epic Games launcher now show up
@@ -136,8 +146,13 @@ WHAT'S NEW IN 1.1
 
 UPDATING
 --------
-Run the new setup file. It installs over the old version and keeps your
-library, favorites, play time and settings.
+GameHub tells you when a new version is out. Press "Update now": it
+downloads the new version, closes, removes the old program files, installs
+the new one and opens again. Your library, favorites, play time and
+settings are kept, and the downloaded file is deleted afterwards.
+
+You can also check yourself in Settings > About > Check for updates, or run
+a newer setup file over the old version.
 
 
 UNINSTALL

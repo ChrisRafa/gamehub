@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- **Automatic updates.** GameHub checks for a new version by itself and shows what changed. Press
+  **Update now** and it downloads the new version, closes, installs it and opens again. Your library,
+  play time and settings are kept. You can turn the check off in **Settings › About**.
+- **What's new** window that appears once after every update. Open it again any time from
+  **Settings › About** or the search box (Ctrl+K).
+
+### Fixed
+- Steam games whose files only hold a placeholder name such as `appid_674940` (for example
+  **Stick Fight: The Game**) now show their real name.
+
+### Changed
+- Updating now removes the old version's program files before installing the new one, and the
+  downloaded setup file is deleted afterwards, so nothing unnecessary is left behind.
+- New look for buttons, switches and checkboxes, with better spacing in settings boxes.
+- Uninstalling only removes GameHub's own files, and only removes "Open when Windows starts" if it
+  belongs to that copy.
+
 ## [1.1.2] - 2026-12-16
 
 ### Fixed
@@ -52,7 +72,8 @@ First public release.
 - Native Qt window with custom title bar, tray icon, optional start with Windows.
 - Windows installer (Inno Setup).
 
-[Unreleased]: https://github.com/ChrisRafa/gamehub/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/ChrisRafa/gamehub/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ChrisRafa/gamehub/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/ChrisRafa/gamehub/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ChrisRafa/gamehub/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ChrisRafa/gamehub/compare/v1.0.0...v1.1.0

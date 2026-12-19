@@ -1,6 +1,6 @@
 [project]
 name = "gamehub"
-version = "1.1.2"
+version = "1.2.0"
 description = "All your PC games in one place: a Windows game launcher that finds games from every store."
 readme = "README.md"
 license = "MIT"

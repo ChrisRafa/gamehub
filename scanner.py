@@ -433,6 +433,23 @@ def steam_playtimes():
     return out
 
 
+STEAM_PLACEHOLDER = re.compile(r"^appid_\d+$", re.I)
+
+
+def name_from_dir(folder):
+    """'StickFightTheGame' -> 'Stick Fight The Game' (folder names written without spaces)."""
+    # Steam folders aren't repacks: no scene-tag / version stripping (that would turn "SniperEliteV2" into
+    # "Sniper Elite"). Split only clear word boundaries, so "NBA2K24", "GTAV" and "iRacing" stay intact.
+    name = folder.replace("_", " ")
+    if " " not in name:
+        name = re.sub(r"(?<=[A-Za-z][a-z])(?=[A-Z])"  # the|Hunter, Of|The (a lone "i" stays: iRacing)
+                      r"|(?<=[A-Z])(?=[A-Z][a-z]{2})"  # DB|Xenoverse
+                      r"|(?<=[a-z]{2})(?=\d)"          # Xenoverse|2, Left|4 (not after capitals: V2, NBA2K24)
+                      r"|(?<=\d)(?=[A-Z][a-z])",       # 4|Dead
+                      " ", name)
+    return re.sub(r"\s{2,}", " ", name).strip() or folder
+
+
 def scan_steam():
     games, libs_out = [], []
     steam = steam_path()
@@ -463,10 +480,13 @@ def scan_steam():
             full = os.path.join(lib, "steamapps", "common", inst)
             if not os.path.isdir(full):
                 continue
-            games.append({
-                "id": f"steam:{appid}", "name": name, "source": "Steam", "install_dir": full, "appid": appid,
-                "exe": find_exe_in(full), "launch_uri": f"steam://rungameid/{appid}",
-            })
+            g = {"id": f"steam:{appid}", "name": name, "source": "Steam", "install_dir": full, "appid": appid,
+                 "exe": find_exe_in(full), "launch_uri": f"steam://rungameid/{appid}"}
+            if STEAM_PLACEHOLDER.match(name):
+                # Steam sometimes leaves "appid_674940" as the name: use the folder name for now, the app
+                # looks up the real one on Steam's store afterwards
+                g["name"], g["name_guess"] = name_from_dir(inst), True
+            games.append(g)
     # Everything inside a Steam library is owned by Steam: don't folder-scan it again.
     return games, [steam] + [os.path.join(lib, "steamapps") for lib in libs_out]
 
@@ -494,7 +514,7 @@ def scan_epic_registry(entries=None):
                    for _, v in reg_subkeys(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", view)]
     games = []
     for v in entries:
-        parts = str(v.get("epicappid") or "").split(":")
+        parts = str(v.get("epicappid") or "").split(":", 2)
         loc = v.get("installlocation") or ""
         if len(parts) != 3 or not all(parts) or not os.path.isdir(loc):
             continue
@@ -506,7 +526,7 @@ def scan_epic_registry(entries=None):
 
 
 def scan_epic():
-    games = []
+    games, known = [], set()  # known: apps whose manifest says they aren't a playable game
     pd = os.environ.get("ProgramData", r"C:\ProgramData")
     for item in glob.glob(os.path.join(pd, "Epic", "EpicGamesLauncher", "Data", "Manifests", "*.item")):
         try:
@@ -515,12 +535,13 @@ def scan_epic():
         except (OSError, ValueError):
             continue
         app = m.get("AppName")
-        if not app or m.get("bIsIncompleteInstall"):
+        if not app:
             continue
-        if m.get("MainGameAppName") and m.get("MainGameAppName") != app:
-            continue  # DLC
         cats = [c.lower() for c in m.get("AppCategories", [])]
-        if cats and "games" not in cats:
+        if (m.get("MainGameAppName") and m.get("MainGameAppName") != app) or (cats and "games" not in cats):
+            known.add(f"epic:{app}")  # DLC or not a game (engine, tool): not from the registry either
+            continue
+        if m.get("bIsIncompleteInstall"):  # half-installed here; a full install the registry knows still counts
             continue
         loc = m.get("InstallLocation", "")
         if not os.path.isdir(loc):
@@ -529,7 +550,7 @@ def scan_epic():
         games.append(_epic_game(app, m.get("DisplayName"), loc, exe,
                                 m.get("CatalogNamespace", ""), m.get("CatalogItemId", "")))
     # Games installed by the new launcher (or both, after an upgrade): the manifest wins, it knows the exe
-    seen = {g["id"] for g in games}
+    seen = known | {g["id"] for g in games}
     for g in scan_epic_registry():
         if g["id"] not in seen:
             seen.add(g["id"])

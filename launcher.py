@@ -29,16 +29,18 @@ import appicon
 import icons
 import scanner
 import sgdb
+import updater
 from art import Art, _norm as art_norm
 from library import APP_DIR, ICON_DIR, Library, display_name
 
 FROZEN = bool(getattr(sys, "frozen", False))  # running as the packaged GameLauncher.exe
 HERE = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 UI_FILE = os.path.join(HERE, "ui", "index.html")
+CHANGELOG_FILE = os.path.join(HERE, "CHANGELOG.md")  # bundled: the "What's new" window reads it
 SERVER_FILE = os.path.join(APP_DIR, "server.json")
 LOG_FILE = os.path.join(APP_DIR, "log.txt")
 FAVICON = os.path.join(APP_DIR, "favicon.png")
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 APP_NAME = "GameHub"  # data folders, registry keys etc. keep the old internal name "GameLauncher"
 ISSUES_URL = "https://github.com/ChrisRafa/gamehub/issues/new"  # where "Report a problem" sends people
 REPORT_KINDS = {"bug": "Bug", "missing": "Game not found", "launch": "Game won't launch",
@@ -65,7 +67,93 @@ class Backend:
         self.scan_result = None
         self.cancel_evt = threading.Event()
         self.vr_pending = False
+        self._fill_lock = threading.Lock()
+        self._fill_again = False
         self.start_vr_fill()
+        # "What's new": shown once after GameHub was updated. Not on the very first start (empty library),
+        # and not after going back to an older version.
+        st = self.lib.settings
+        seen = st.get("seen_version")
+        if (not seen and not self.lib.games) or (updater.parse_version(seen) and updater.is_newer(seen, VERSION)):
+            with self.lib.lock:
+                st["seen_version"] = VERSION
+                self.lib.save()
+        self.update_info = None  # the latest release, when it's newer than this copy
+        self.download = updater.Download()
+        self.update_wake = threading.Event()  # set to check again right away (the setting was turned on)
+
+    def start_update_loop(self):
+        updater.cleanup()  # a setup left from the last update (before anything new can be downloaded)
+        threading.Thread(target=self._update_loop, daemon=True).start()
+
+    # ---------------------------------------------------------------- updates
+    @property
+    def whats_new_pending(self):
+        return self.lib.settings.get("seen_version") != VERSION
+
+    def whats_new(self):
+        try:
+            with open(CHANGELOG_FILE, encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            text = ""
+        return {"version": VERSION,
+                "sections": updater.notes_since(text, self.lib.settings.get("seen_version"), VERSION)}
+
+    def check_update(self, auto=False):
+        info = updater.check(VERSION)
+        # an automatic check that finishes after the user turned checks off must not bring the button back
+        if not (auto and self.lib.settings.get("update_check", True) is False):
+            self.update_info = info if info["available"] else None
+        return info
+
+    def _update_loop(self):
+        """Check for a new version a little after start, then every 6 hours (or right away when the
+        setting is turned back on). Setups left over from earlier updates are deleted."""
+        time.sleep(8)
+        while True:
+            self.update_wake.clear()
+            self.download.cleanup_if_idle()
+            if self.lib.settings.get("update_check", True) is not False:
+                try:
+                    self.check_update(auto=True)
+                except Exception as e:  # offline, GitHub down...: try again later
+                    log(f"Update check failed: {e}")
+            self.update_wake.wait(6 * 3600)
+
+    def app_update(self, data):
+        action = data.get("action")
+        if action == "check":
+            info = self.check_update()
+            return {k: v for k, v in info.items() if k != "asset"}
+        if action == "status":
+            return self.download.status()
+        if action == "cancel":
+            return self.download.stop()
+        if action == "page":
+            webbrowser.open((self.update_info or {}).get("page") or updater.RELEASES_PAGE)
+            return {"ok": True}
+        if action in ("download", "install"):
+            if not FROZEN:
+                raise ValueError("This copy runs from the source code: download the new version from GitHub.")
+            if self.lib.running > 0:
+                raise ValueError("Close your game first: GameHub has to restart to update.")
+            if action == "download":
+                info = self.update_info
+                if not info:
+                    raise ValueError("GameHub is already up to date.")
+                if not info.get("verified"):
+                    raise ValueError("This update can't be checked automatically. Download it from the GitHub page instead.")
+                return self.download.start(info["asset"])  # the state, also if it was already downloaded
+            path = self.download.take_for_install()  # only once, even if asked twice
+            log(f"Installing update {(self.update_info or {}).get('version')}")
+            try:
+                updater.install(path)
+            except Exception:
+                self.download._set(status="ready")
+                raise
+            return {"ok": True}
+        raise ValueError("Unknown update action")
 
     # ---------------------------------------------------------------- VR
     def vr_support(self, g):
@@ -88,22 +176,42 @@ class Backend:
         return bool(g["vr_override"]) if g.get("vr_override") is not None else self.auto_vr(g)
 
     def start_vr_fill(self):
-        if self.vr_pending or not self.lib.settings.get("covers_online", True):
+        if not self.lib.settings.get("covers_online", True):
             return
-        self.vr_pending = True
+        with self._fill_lock:
+            if self.vr_pending:
+                self._fill_again = True  # e.g. a scan finished meanwhile: go over the (new) library once more
+                return
+            self.vr_pending = True
         threading.Thread(target=self._vr_fill, daemon=True).start()
 
     def _vr_fill(self):
-        """Fetch Steam store VR categories for games we don't know yet (only app ids are sent)."""
-        try:
-            for g in list(self.lib.games.values()):
-                appid = self.art.appid_of(g, online=True)
-                if appid and self.art.vr_category(appid) is None:
-                    self.art.fetch_vr_category(appid)
-        except Exception:
-            log(traceback.format_exc())
-        finally:
-            self.vr_pending = False
+        """Fetch Steam store VR categories for games we don't know yet (only app ids are sent), and the
+        real names of Steam games whose files only say "appid_123"."""
+        while True:
+            try:
+                for gid in list(self.lib.games):
+                    g = self.lib.games.get(gid)
+                    if g and g.get("name_guess") and g.get("appid"):
+                        name = self.art.fetch_steam_name(g["appid"])
+                        if name:
+                            with self.lib.lock:
+                                cur = self.lib.games.get(gid)  # a scan may have replaced the entry meanwhile
+                                if cur and cur.get("name_guess"):
+                                    cur["name"] = name
+                                    cur.pop("name_guess", None)
+                                    self.lib.save()
+                for g in list(self.lib.games.values()):
+                    appid = self.art.appid_of(g, online=True)
+                    if appid and self.art.vr_category(appid) is None:
+                        self.art.fetch_vr_category(appid)
+            except Exception:
+                log(traceback.format_exc())
+            with self._fill_lock:
+                if not self._fill_again:
+                    self.vr_pending = False
+                    return
+                self._fill_again = False
 
     # ---------------------------------------------------------------- launcher play time
     def steam_times(self):
@@ -215,7 +323,12 @@ class Backend:
                                and not self.lib.settings.get("opengl_failed")),
                     "opengl_failed": bool(self.lib.settings.get("opengl_failed")),
                     "sgdb": bool(self.lib.settings.get("sgdb_key")),  # the key itself never leaves the server
+                    "update_check": self.lib.settings.get("update_check", True) is not False,  # stored as a bool
                 },
+                "whats_new": self.whats_new_pending,
+                "update": ({k: v for k, v in self.update_info.items() if k != "asset"}
+                           if self.update_info else None),
+                "can_self_update": FROZEN,  # installed with the setup (not running from the source code)
                 "icons": [{"id": k, "label": v[0]} for k, v in appicon.ICONS.items()
                           if os.path.isfile(os.path.join(HERE, v[1]))],
                 "removed": self.lib.removed_list(),
@@ -250,6 +363,11 @@ class Backend:
             if self.cancel_evt.is_set():
                 self.scan_result = {"status": "cancelled"}
                 return
+            for g in found:  # real names looked up earlier for "appid_123" Steam games
+                name = self.art.steam_name(g["appid"]) if g.get("name_guess") else None
+                if name:
+                    g["name"] = name
+                    del g["name_guess"]
             with self.lib.lock:
                 added, removed = self.lib.merge_scan(found)
                 self.lib.save()
@@ -538,6 +656,17 @@ class Router:
             return self._send(403, b"forbidden", "text/plain")
         try:
             data = json.loads(self.body) if self.body.strip() else {}
+            if not isinstance(data, dict):
+                raise ValueError("Bad request")
+            for k in ("id", "action"):
+                if k in data and not isinstance(data[k], str):
+                    raise ValueError(f"Bad request: {k}")
+            for k in ("name", "path", "kind", "query"):  # text fields; null means "not given"
+                if data.get(k) is not None and not isinstance(data[k], str):
+                    raise ValueError(f"Bad request: {k}")
+            if "ids" in data and data["ids"] is not None and not (
+                    isinstance(data["ids"], list) and all(isinstance(i, str) for i in data["ids"])):
+                raise ValueError("Bad request: ids")
             p = u.path
             lib = B.lib
             if p == "/api/scan":
@@ -638,6 +767,12 @@ class Router:
                     for k in ("extra_folders", "deep_scan", "covers_online", "sort", "start_minimized", "opengl"):
                         if k in data:
                             lib.settings[k] = data[k]
+                    if "update_check" in data:
+                        lib.settings["update_check"] = data["update_check"] is True
+                        if lib.settings["update_check"]:
+                            B.update_wake.set()  # check now instead of in up to 6 hours
+                        else:
+                            B.update_info = None  # hide the sidebar's "Update to X" button
                     if data.get("opengl"):  # trying again after an automatic fallback
                         lib.settings.pop("opengl_failed", None)
                     if data.get("close_action") in ("ask", "tray", "quit"):
@@ -673,6 +808,15 @@ class Router:
                 return self._json({"images": sgdb.images(lib.settings.get("sgdb_key"), data.get("game_id"), kind)})
             if p == "/api/report":  # "Report a problem" page
                 return self._json(bug_report(data))
+            if p == "/api/whats-new":  # {"action": "get"} -> notes; {"action": "seen"} -> don't show again
+                if data.get("action") == "seen":
+                    with lib.lock:
+                        lib.settings["seen_version"] = VERSION
+                        lib.save()
+                    return self._json({"ok": True})
+                return self._json(B.whats_new())
+            if p == "/api/app-update":  # check / download / install a new GameHub version
+                return self._json(B.app_update(data))
             if p == "/api/restore":
                 with lib.lock:
                     ids = data.get("ids")
@@ -700,10 +844,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    MAX_BODY = 1024 * 1024  # the UI never sends more than a few KB
+
     def _serve(self, method):
-        n = int(self.headers.get("Content-Length") or 0)
-        body = self.rfile.read(n) if n else b""
-        code, ctype, data, cache = Router(method, self.path, dict(self.headers.items()), body).handle()
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > self.MAX_BODY:
+            code, ctype, data, cache = 413, "text/plain", b"request too large", None
+            self.close_connection = True
+        else:
+            body = self.rfile.read(n) if n else b""
+            code, ctype, data, cache = Router(method, self.path, dict(self.headers.items()), body).handle()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
@@ -766,21 +919,39 @@ def existing_instance():
     return None
 
 
-def apply_app_icon(style):
+def installed_dir():
+    """The folder of an installed copy (setup wizard or install.py), or None when running from the project.
+
+    The project folder has uninstall.py too, but also pyproject.toml, which install.py doesn't copy.
+    """
+    if FROZEN:
+        return os.path.dirname(os.path.abspath(sys.executable))
+    if os.path.isfile(os.path.join(HERE, "uninstall.py")) and not os.path.isfile(os.path.join(HERE, "pyproject.toml")):
+        return HERE
+    return None
+
+
+def is_inside(path, folder):
+    """True if path is in folder (or one of its subfolders); case-insensitive like Windows."""
+    path, folder = (os.path.normcase(os.path.abspath(p)) for p in (path, folder))
+    return path.startswith(folder.rstrip("\\/") + os.sep)
+
+
+def apply_app_icon(style, window=True):
     """Re-render the in-app favicon and point the Start Menu / Desktop shortcuts at the new icon.
 
     Explorer caches shortcut icons by file path, so each style gets its own .ico file and the
     shortcuts are re-targeted to it (rewriting the same file is often ignored by the Start Menu).
     """
-    appicon.write_png(FAVICON, 128, style)
-    if ICON_HOOK:
-        ICON_HOOK(FAVICON)  # Qt window + taskbar icon
-    if FROZEN:  # installed by the setup wizard: icons go next to GameLauncher.exe
-        app_dir = os.path.dirname(os.path.abspath(sys.executable))
-    elif os.path.isfile(os.path.join(HERE, "uninstall.py")):  # installed with install.py
-        app_dir = HERE
-    else:
-        return                        # running from source: no shortcuts to update
+    if window:  # window=False: background re-apply at start, while the window may be loading FAVICON
+        tmp = FAVICON + ".tmp"  # write then swap, so the favicon is never read half-written
+        appicon.write_png(tmp, 128, style)
+        os.replace(tmp, FAVICON)
+        if ICON_HOOK:
+            ICON_HOOK(FAVICON)  # Qt window + taskbar icon
+    app_dir = installed_dir()
+    if not app_dir:
+        return  # running from the project: no shortcuts to update
     ico = os.path.join(app_dir, f"launcher-{style}.ico")
     appicon.write_ico(ico, style)
     links = [os.path.join(folder, name + ".lnk")
@@ -825,12 +996,26 @@ def autostart_command():
     return f'"{pyw}" "{os.path.abspath(__file__)}" --startup'
 
 
-def get_autostart():
+def autostart_value():
+    """The command in the Run key, or "" when "Open when Windows starts" is off."""
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            return bool(winreg.QueryValueEx(k, APP_NAME)[0])
+            return str(winreg.QueryValueEx(k, APP_NAME)[0] or "")
     except OSError:
-        return False
+        return ""
+
+
+def get_autostart():
+    return bool(autostart_value())
+
+
+def autostart_target(cmd):
+    """The file a Run command starts: the exe, or the script for '"pythonw.exe" "launcher.py" --startup'."""
+    parts = re.findall(r'"([^"]*)"|(\S+)', cmd or "")
+    parts = [q or w for q, w in parts]
+    if len(parts) > 1 and re.match(r"pythonw?(\.exe)?$", os.path.basename(parts[0]), re.I):
+        return parts[1]
+    return parts[0] if parts else ""
 
 
 def set_autostart(on):
@@ -845,12 +1030,23 @@ def set_autostart(on):
                 pass
 
 
+def repoint_autostart():
+    """"Open when Windows starts" is on: keep it pointing at this copy (it may have moved).
+
+    Only an installed copy does this, and only for an entry that is broken or already points into
+    its own folder, so it never takes over another copy's autostart (or the project's, when testing).
+    """
+    app_dir, target = installed_dir(), autostart_target(autostart_value())
+    if app_dir and target and (not os.path.exists(target) or is_inside(target, app_dir)):
+        set_autostart(True)
+
+
 def _make_backend():
     global B
     B = Backend()
-    try:  # "Open when Windows starts" is on: keep it pointing at this copy (it may have moved)
-        if get_autostart():
-            set_autostart(True)
+    B.start_update_loop()
+    try:
+        repoint_autostart()
     except OSError:
         pass
     # Keep the window / in-app icon in step with the chosen icon (or the default, which changed
@@ -865,6 +1061,18 @@ def _make_backend():
                 B.lib.save()
         except Exception:
             log(traceback.format_exc(limit=2))
+    # The setup rewrites the Start Menu / Desktop shortcuts on every install (also an automatic update):
+    # point them at the chosen icon again, once per version.
+    if FROZEN and style != appicon.DEFAULT and st.get("icon_version") != VERSION:
+        def reapply():
+            try:
+                apply_app_icon(style, window=False)
+                with B.lib.lock:
+                    st["icon_version"] = VERSION
+                    B.lib.save()
+            except Exception:
+                log(traceback.format_exc(limit=2))
+        threading.Thread(target=reapply, daemon=True).start()
     return B
 
 

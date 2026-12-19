@@ -1,4 +1,4 @@
-"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.1.2.exe
+"""Builds the GameHub setup wizard you can share:  dist\\GameHub-Setup-v1.2.0.exe
 
     python packaging\\build.py
 
@@ -19,7 +19,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(PKG)
 BUILD = os.path.join(ROOT, "build")
 DIST = os.path.join(ROOT, "dist")
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 sys.path.insert(0, ROOT)
 
 import appicon  # noqa: E402
@@ -68,7 +68,8 @@ def main():
 
     step("Bundling the app with PyInstaller (takes a few minutes)")
     data = [(os.path.join(ROOT, "ui"), "ui"), (os.path.join(ROOT, "icon.png"), "."),
-            (os.path.join(ROOT, "icon_classic.png"), "."), (os.path.join(ROOT, "icon_gamehub.png"), ".")]
+            (os.path.join(ROOT, "icon_classic.png"), "."), (os.path.join(ROOT, "icon_gamehub.png"), "."),
+            (os.path.join(ROOT, "CHANGELOG.md"), ".")]  # the in-app "What's new" window reads it
     cmd = [sys.executable, "-m", "PyInstaller", os.path.join(ROOT, "launcher.py"),
            "--name", "GameHub", "--windowed", "--noconfirm", "--clean", "--log-level", "WARN",
            "--icon", ico, "--version-file", ver,

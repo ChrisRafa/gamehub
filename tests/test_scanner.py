@@ -184,3 +184,56 @@ def test_epic_manifest_and_registry_not_duplicated(tmp_path, monkeypatch):
                                       {"installlocation": str(game), "epicappid": "ns:cid2:Other"}])
     monkeypatch.setattr(scanner, "scan_epic_registry", lambda: reg)
     assert sorted(g["id"] for g in scanner.scan_epic()) == ["epic:Game", "epic:Other"]
+
+
+def test_epic_skipped_manifest_apps_not_readded_from_registry(tmp_path, monkeypatch):
+    """DLC and non-games (engine, tools) stay out even if the registry lists them. A half-installed manifest
+    doesn't block the registry: the game may be fully installed by the new launcher."""
+    game = make_files(tmp_path / "Game", {"Game.exe": 5_000_000})
+    man = tmp_path / "pd" / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+    man.mkdir(parents=True)
+    base = {"InstallLocation": str(game), "LaunchExecutable": "Game.exe", "CatalogNamespace": "ns",
+            "CatalogItemId": "cid", "AppCategories": ["public", "games"]}
+    manifests = {
+        "Half": {"bIsIncompleteInstall": True},
+        "Dlc": {"MainGameAppName": "Game"},
+        "Engine": {"AppCategories": ["engines"]},
+        "Game": {},
+    }
+    for app, extra in manifests.items():
+        (man / f"{app}.item").write_text(json.dumps({**base, "AppName": app, "DisplayName": app, **extra}))
+    monkeypatch.setenv("ProgramData", str(tmp_path / "pd"))
+    reg = scanner.scan_epic_registry([{"installlocation": str(game), "epicappid": f"ns:cid:{app}"}
+                                      for app in [*manifests, "RegOnly"]])
+    assert len(reg) == 5
+    monkeypatch.setattr(scanner, "scan_epic_registry", lambda: reg)
+    assert sorted(g["id"] for g in scanner.scan_epic()) == ["epic:Game", "epic:Half", "epic:RegOnly"]
+
+
+def test_epic_registry_app_name_may_contain_colons(tmp_path):
+    game = make_files(tmp_path / "G", {"G.exe": 5_000_000})
+    games = scanner.scan_epic_registry([{"installlocation": str(game), "epicappid": "ns:cid:App:Part"}])
+    assert [g["id"] for g in games] == ["epic:App:Part"]
+
+
+# ---------------------------------------------------------------- Steam games named "appid_123"
+def test_steam_placeholder_name(tmp_path, monkeypatch):
+    lib = tmp_path / "lib"
+    make_files(lib / "steamapps" / "common" / "StickFightTheGame", {"StickFight.exe": 5_000_000})
+    (lib / "steamapps" / "appmanifest_674940.acf").write_text(
+        '"AppState"\n{\n"appid" "674940"\n"name" "appid_674940"\n"StateFlags" "4"\n"installdir" "StickFightTheGame"\n}')
+    monkeypatch.setattr(scanner, "steam_path", lambda: str(lib))
+    games, _ = scanner.scan_steam()
+    assert games[0]["name"] == "Stick Fight The Game" and games[0]["name_guess"] is True
+
+
+@pytest.mark.parametrize("folder, name", [("StickFightTheGame", "Stick Fight The Game"), ("Portal 2", "Portal 2"),
+                                          ("DBXenoverse2", "DB Xenoverse 2"), ("HalfLife2", "Half Life 2"),
+                                          ("SniperEliteV2", "Sniper Elite V2"), ("NBA2K24", "NBA2K24"),
+                                          ("GTAV", "GTAV"), ("iRacing", "iRacing"), ("Dark_Souls_III", "Dark Souls III"),
+                                          ("Game  [v1.2]", "Game [v1.2]"), ("__", "__"),
+                                          ("theHunterCallOfTheWild", "the Hunter Call Of The Wild"),
+                                          ("Left4Dead2", "Left 4 Dead 2"), ("F1Manager2024", "F1 Manager 2024"),
+                                          ("XCOM2", "XCOM2"), ("DOOMEternal", "DOOM Eternal")])
+def test_name_from_dir(folder, name):
+    assert scanner.name_from_dir(folder) == name

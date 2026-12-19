@@ -6,7 +6,7 @@
 
 **All your PC games in one place.** GameHub finds the games installed on your PC, from every store, and lets you launch them from one good-looking library, with covers, play time, favorites and a VR library.
 
-**Download:** `GameHub-Setup-v1.1.2.exe` (123 MB), for Windows 10 and 11 (64-bit).
+**Download:** `GameHub-Setup-v1.2.0.exe` (123 MB), for Windows 10 and 11 (64-bit).
 
 ## Features
 
@@ -16,12 +16,13 @@
 - **VR library**, favorites, groups, recently played, and search with Ctrl+K.
 - **"New" badge** when a newly installed game is detected.
 - **Tray icon** with your recent games, if you want it to stay running.
+- **Updates itself:** when a new version is out, GameHub shows what's new and installs it with one click.
 - **Report a problem** button: describe a bug and GameHub opens a ready-filled GitHub issue (or saves it as a file you can send).
 - **Private:** your library stays on your PC. No account, no ads, no tracking.
 
 ## Install
 
-1. Download **GameHub-Setup-v1.1.2.exe** and double-click it.
+1. Download **GameHub-Setup-v1.2.0.exe** and double-click it.
 2. If Windows says **"Windows protected your PC"**, click **More info → Run anyway**. The app isn't code-signed, which is normal for small free apps.
 3. Click **Next → Install → Finish**. No administrator rights are needed.
 4. GameHub opens and scans your PC for games.
@@ -49,7 +50,13 @@ Any folder with "crack" in its name works. If the wrong `.exe` was picked, open 
 
 ## Update
 
-Run the newer setup file. It installs over the old version and keeps your library and settings.
+GameHub tells you when a new version is available. Press **Update now**: it downloads the new
+version, closes, removes the old program files, installs the new one and opens again. Your library,
+play time and settings are kept, and the downloaded setup file is deleted afterwards. After the update,
+a **What's new** window shows what changed.
+
+You can also check yourself in **Settings › About › Check for updates**, or download the newest setup
+file from the releases page and run it.
 
 ## Uninstall
 
@@ -84,6 +91,12 @@ The report can include basic PC info (GameHub and Windows version, graphics mode
 
 ## What's new
 
+**1.2.0**
+- **Automatic updates:** GameHub tells you when a new version is out and installs it with one click.
+- **What's new** window after every update.
+- Fixed: Steam games with a placeholder name such as `appid_674940` (like **Stick Fight: The Game**) now show their real name.
+- Updating removes the old version's files first, so nothing unnecessary is left behind.
+
 **1.1.2**
 - Fixed: games installed with the **new Epic Games launcher** showed up under **Misc** instead of **Epic**.
 
@@ -100,7 +113,8 @@ The report can include basic PC info (GameHub and Windows version, graphics mode
 
 ## Privacy
 
-GameHub reads where your games are installed from the launchers' own files on your PC. It only goes online to download artwork and VR info from the Steam store and the Microsoft Store (only game names or store IDs are sent), and from SteamGridDB if you add your own API key. You can turn off online covers in Settings.
+GameHub reads where your games are installed from the launchers' own files on your PC. It only goes online to download artwork and VR info from the Steam store and the Microsoft Store (only game names or store IDs are sent), and from SteamGridDB if you add your own API key. It also asks GitHub whether a newer GameHub version exists
+(nothing about you or your games is sent; you can turn this off in Settings › About). You can turn off online covers in Settings.
 
 ## AI disclaimer
 

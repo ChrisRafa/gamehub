@@ -47,6 +47,8 @@
 - ⌨️ **Fast.** Search everything with <kbd>Ctrl</kbd>+<kbd>K</kbd>; collapse the sidebar with
   <kbd>Ctrl</kbd>+<kbd>B</kbd>.
 - 🧰 **Stays out of the way.** Tray icon with your recent games, optional start with Windows.
+- 🔄 **Updates itself.** Shows what's new and installs new versions with one click; old files are
+  removed so nothing is left behind.
 - 🐞 **Built-in bug reporting.** *Report a problem* opens a pre-filled issue here, with your
   Windows user name removed.
 - 🔒 **Private.** Your library stays on your PC. No account, no ads, no tracking.
@@ -75,8 +77,8 @@
    (the installer isn't code-signed, which is normal for small free apps).
 3. Click **Next → Install → Finish**. No administrator rights are needed.
 
-GameHub scans your PC on first start. Updating is the same: run the newer setup, and your library and
-settings are kept. Full guide, including cracked / portable games and troubleshooting:
+GameHub scans your PC on first start. When a new version is released, GameHub offers to update itself
+(your library and settings are kept). Full guide, including cracked / portable games and troubleshooting:
 [packaging/README.md](packaging/README.md).
 
 **Requirements:** Windows 10 (1809+) or Windows 11, 64-bit, ~500 MB disk space.
@@ -103,7 +105,8 @@ Security issues: see [SECURITY.md](SECURITY.md). Release history: [CHANGELOG.md]
 
 GameHub reads where your games are installed from the launchers' own files on your PC. It only goes
 online to download artwork and VR info from the Steam store and the Microsoft Store (only game names
-or store IDs are sent), and from SteamGridDB if you add your own API key. Online covers can be turned
+or store IDs are sent), from SteamGridDB if you add your own API key, and asks GitHub whether a newer
+GameHub version exists (nothing about you is sent). Online covers can be turned
 off in Settings.
 
 ## AI disclaimer
