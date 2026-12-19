@@ -62,14 +62,15 @@ Type: files; Name: "{app}\THIRD-PARTY-NOTICES.txt"; Check: IsGameHubDir
 Type: files; Name: "{app}\AI-DISCLAIMER.txt"; Check: IsGameHubDir
 ; the exe last: IsGameHubDir looks for it, and entries are processed in order
 Type: files; Name: "{app}\{#AppExe}"
-; files left by the old script-based version (install.py) in the same folder
-Type: files; Name: "{app}\*.py"; Check: IsScriptInstallDir
+; files left by the old script-based version (install.py) in the same folder.
+; The *.py files last: IsScriptInstallDir looks for launcher.py, and entries are processed in order
 Type: files; Name: "{app}\icon.png"; Check: IsScriptInstallDir
 Type: files; Name: "{app}\icon_classic.png"; Check: IsScriptInstallDir
 Type: files; Name: "{app}\icon_gamehub.png"; Check: IsScriptInstallDir
 Type: files; Name: "{app}\CHANGELOG.md"; Check: IsScriptInstallDir
 Type: filesandordirs; Name: "{app}\ui"; Check: IsScriptInstallDir
 Type: filesandordirs; Name: "{app}\__pycache__"; Check: IsScriptInstallDir
+Type: files; Name: "{app}\*.py"; Check: IsScriptInstallDir
 ; from before the rename to GameHub
 Type: files; Name: "{app}\GameLauncher.exe"
 Type: files; Name: "{userprograms}\Game Launcher.lnk"
